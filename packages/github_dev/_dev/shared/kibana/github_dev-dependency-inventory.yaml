@@ -141,8 +141,8 @@ dashboards:
                 type: datatable
                 query:
                   - FROM logs-github_dev.dependencies-*
-                  - "EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\")"
-                  - "STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(github_dev.dependencies.snapshot.package_count), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at"
+                  - "EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\"), sbom_packages = CASE(event.kind == \"asset\", github_dev.dependencies.snapshot.package_count, 0)"
+                  - "STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(sbom_packages), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at"
                   - "SORT sweep_started DESC"
                   - "LIMIT 50"
                 breakdowns:

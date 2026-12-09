@@ -34,8 +34,8 @@ When GitHub says that a rate limit is used up, the integration waits for the tim
 
 The `dependencies` data stream has two kinds of documents:
 
-* SBOM documents (`event.kind: asset`, `event.outcome: success`): one document per repository and sweep. The document holds the SBOM as received in `github_dev.dependencies.sbom`, details of the repository in `github_dev.dependencies.repository`, and details of the report in `github_dev.dependencies.snapshot`. A repository without dependencies still produces a document that holds only the entry for the repository itself.
-* Error documents (`event.kind: event`, `event.outcome: failure`): one document for each repository or report that could not be collected. `error.type` tells in which step the failure happened (`discover_repositories`, `get_repository`, `generate_report`, `fetch_report`, `report_timeout` or `configuration`). `error.message` explains the failure. A failure is never written as an empty SBOM.
+* SBOM documents (`event.kind: asset`, `event.outcome: success`): one document per repository and sweep. The document holds the SBOM as received in `github_dev.dependencies.sbom` (the `relationships` are stored but not searchable), details of the repository in `github_dev.dependencies.repository`, and details of the report in `github_dev.dependencies.snapshot`. A repository without dependencies still produces a document that holds only the entry for the repository itself.
+* Error documents (`event.kind: event`, `event.outcome: failure`): one document for each repository or report that could not be collected. `error.type` tells in which step the failure happened (`discover_repositories`, `get_repository`, `generate_report`, `fetch_report`, `report_timeout`, `sbom_too_large` or `configuration`). `error.message` explains the failure. `sbom_too_large` means that the SBOM has more objects in arrays than Elasticsearch accepts, see "Very large SBOMs". A failure is never written as an empty SBOM.
 
 ### Supported use cases
 
@@ -186,7 +186,8 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 - `report_timeout` error: a check made after `Pending report timeout` still showed that GitHub had not finished the report. The repository is collected again in the next sweep.
 - Download errors on Elastic Agent older than 9.5.7 or 9.6.0 (`http: read on closed response body`): upgrade Elastic Agent.
 - Documents are missing and the Elastic Agent logs show errors from the Elasticsearch output with status 413: the SBOM is larger than Elasticsearch accepts. See "Very large SBOMs".
-- A repository has no document and no error document: its SBOM was most likely rejected by Elasticsearch after the integration collected it, so the integration cannot write an error document for it. Check three places. First, search the Elastic Agent logs for `es_rejected_execution_exception` (indexing pressure) and for status 413 (request too large). Second, read the failure store with the `::failures` selector, `FROM logs-github_dev.dependencies-*::failures | KEEP @timestamp, error.type, error.message, document.source`, and look for `document_parsing_exception` (object-array limit). The repository is inside the stored source document in `document.source`. Third, make sure the repository is not in `Exclude repositories` and that the sweep finished. See "Very large SBOMs" for the causes and remedies.
+- An error document with `error.type` `sbom_too_large`: the SBOM has more objects in arrays than `Maximum objects in arrays` (default 50,000, the Elasticsearch limit `index.mapping.array_objects.limit`). The SBOM was not stored. See "Very large SBOMs" for the remedies.
+- A repository has no document and no error document: its SBOM was most likely rejected by Elasticsearch after the integration sent it, for example because of indexing pressure, so the integration cannot write an error document for it. Check three places. First, search the Elastic Agent logs for `es_rejected_execution_exception` (indexing pressure) and for status 413 (request too large). Second, read the failure store with the `::failures` selector, `FROM logs-github_dev.dependencies-*::failures | KEEP @timestamp, error.type, error.message, document.source`. The repository is inside the stored source document in `document.source`. A `document_parsing_exception` for the object-array limit should not appear when `Maximum objects in arrays` matches the Elasticsearch limit. Third, make sure the repository is not in `Exclude repositories` and that the sweep finished. See "Very large SBOMs" for the causes and remedies.
 
 ## Performance and scaling
 
@@ -206,7 +207,21 @@ A few repositories have a very large SBOM. One document has about the size of it
 ### The two limits
 
 * Indexing pressure: Elasticsearch limits the memory used by the indexing requests that are running. A document needs about 4.8 times its size in memory. A document of about 72 MB was rejected even when it was the only document in the request, with `es_rejected_execution_exception` ("rejected execution of primary operation ... max_primary_bytes=322122547"). On Serverless, the limit grows with the project (161 MB on a first run and 322 MB later) and you cannot change it. Elastic Agent does not retry the request. The rejection appears only in the Elastic Agent log. There is no document and no error document.
-* Object-array limit: the setting `index.mapping.array_objects.limit` (default 50,000) caps the number of objects in all arrays of one document. The packages, their `externalRefs` and the relationships count together. A repository with about 12,900 packages (about 9.7 MB) went over it. Elasticsearch sends such a document to the data stream failure store, `logs-github_dev.dependencies-<namespace>::failures`, with `document_parsing_exception` ("The total number of objects across all arrays in the document has exceeded the allowed limit of [50000]"). There is no error document and no Elastic Agent log line. You see it only in the failure store, and the repository is inside the stored source document. On Serverless you cannot change this setting.
+* Object-array limit: the setting `index.mapping.array_objects.limit` (default 50,000) caps the number of objects in all arrays of one document. Every object that is an element of an array counts: the entries of `packages`, the `externalRefs` of every package, and the entries of `relationships`. In one test on Serverless, an SBOM with exactly 50,000 such objects was accepted and one with 50,001 was rejected. The count is the same when a field is not indexed (`enabled: false`), so `relationships` and `externalRefs` count even if they were not indexed. Arrays of strings do not count. A repository with about 12,900 packages (about 9.7 MB) went over the limit. Elasticsearch sends such a document to the data stream failure store (`logs-github_dev.dependencies-<namespace>::failures`) with `document_parsing_exception` ("The total number of objects across all arrays in the document has exceeded the allowed limit of [50000]"), and the data stream gets no document. On Serverless you cannot change this setting. **The integration checks this limit itself**, see "What happens now" below.
+
+### What happens now for an SBOM over the object-array limit
+
+The integration counts the objects in arrays of every SBOM before it sends it. When the count is above `Maximum objects in arrays` (advanced setting, default 50,000), the integration writes an error document instead of the SBOM, so the repository is not lost silently. The error document has `event.kind: event`, `event.outcome: failure` and `error.type: sbom_too_large`. Its `error.message` says how many objects the SBOM has and which limit it is over. It has the repository, the sweep, the SBOM metadata (`spdxVersion`, `name`, `documentNamespace`, `creationInfo`) and the counts `github_dev.dependencies.snapshot.package_count`, `relationship_count` and `array_object_count`. It does not have the `packages` and `relationships` arrays. A repository has one document in a sweep: either the SBOM or this error document. The SBOM documents also have `array_object_count`, so you can see which repositories are close to the limit.
+
+To find these repositories, search for `error.type: sbom_too_large`, or use the errors table of the dashboard.
+
+* If you raised `index.mapping.array_objects.limit` on a self-managed deployment or Elastic Cloud Hosted, set `Maximum objects in arrays` to the same value.
+* `0` turns the check off. Elasticsearch then rejects such an SBOM and it goes to the failure store, as described above. A negative value is a configuration error.
+* The check does not look at the size of the document. A large SBOM below the object limit can still be rejected because of indexing pressure (see above).
+
+### `relationships` is stored but not searchable
+
+`github_dev.dependencies.sbom.relationships` is stored in the document source as received, but it is not indexed (`enabled: false`). You can see it in Discover and in the document, but you cannot search or aggregate on its fields, for example `relationshipType`. The number of entries is in `github_dev.dependencies.snapshot.relationship_count`. The package search does not need relationships. Not indexing them saves index size and mapping work, but it does not lower the object count for the limit above.
 
 ### Documents lost together with a large one
 
@@ -259,7 +274,7 @@ The output does not help with the large document itself. It is still rejected, b
 
 ### Remedies
 
-* Add the repositories that cannot be indexed to `Exclude repositories`, so the integration does not collect them.
+* Add the repositories that cannot be indexed to `Exclude repositories`, so the integration does not collect them. This works with `Organization`. With `Repositories`, remove them from the list.
 * Or collect them with a separate agent policy and output. For example, create a policy with this integration in explicit mode that lists only the large repositories (`owner/repository`), and send it to a self-managed or Elastic Cloud Hosted deployment where you can raise the limits below.
 * On self-managed Elasticsearch and Elastic Cloud Hosted, you can raise `index.mapping.array_objects.limit` with the index settings of the `logs-github_dev.dependencies@custom` component template. This was not tested.
 * General Elasticsearch behaviour, not tested with this integration: the indexing pressure limit is set with `indexing_pressure.memory.limit`. A request must also be at most `http.max_content_length` bytes (100 MB by default, a static setting in `elasticsearch.yml`, or in the user settings on Elastic Cloud Hosted), otherwise Elasticsearch answers with status 413. This setting may not be changeable on Serverless.
@@ -375,13 +390,12 @@ The `dependencies` data stream provides SBOM documents and error documents, as d
 | github_dev.dependencies.sbom.packages.name | Package name. | keyword |
 | github_dev.dependencies.sbom.packages.supplier | Supplier of the package, if GitHub provides it. | keyword |
 | github_dev.dependencies.sbom.packages.versionInfo | Version, version range or branch name. It can be missing. | keyword |
-| github_dev.dependencies.sbom.relationships.relatedSpdxElement | SPDX ID of the target of the relationship. | keyword |
-| github_dev.dependencies.sbom.relationships.relationshipType | Type of the relationship, `DESCRIBES` or `DEPENDS_ON`. | keyword |
-| github_dev.dependencies.sbom.relationships.spdxElementId | SPDX ID of the source of the relationship. | keyword |
+| github_dev.dependencies.sbom.relationships | Relationships between the entries of `packages` as received, each with `spdxElementId`, `relatedSpdxElement` and `relationshipType` (`DESCRIBES` or `DEPENDS_ON`). It can contain duplicates. It is kept in the document source but is not indexed, so it cannot be searched or used in aggregations. Use `snapshot.relationship_count` for the number of entries. | object |
 | github_dev.dependencies.sbom.spdxVersion | SPDX version, for example `SPDX-2.3`. | keyword |
-| github_dev.dependencies.snapshot.package_count | Number of entries in `sbom.packages`. It includes the entry for the repository itself. | long |
+| github_dev.dependencies.snapshot.array_object_count | Number of objects in arrays of the SBOM: the entries of `sbom.packages`, the `externalRefs` of every package, and the entries of `sbom.relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document. | long |
+| github_dev.dependencies.snapshot.package_count | Number of entries in the `packages` array of the SBOM. It includes the entry for the repository itself. On an `sbom_too_large` error document the SBOM arrays are not stored, and this field still has the number. | long |
 | github_dev.dependencies.snapshot.package_name_versions | One value per package, built as `name@versionInfo`, for example `lodash@4.17.21`. When the package has no `versionInfo`, the value is only the `name`. Duplicates are removed. Search for one value of this field to find the repositories that contain a package at a version. The value always comes from one package. A search for `sbom.packages.name` and `sbom.packages.versionInfo` can match a name from one package and a version from another package. | keyword |
-| github_dev.dependencies.snapshot.relationship_count | Number of entries in `sbom.relationships`. | long |
+| github_dev.dependencies.snapshot.relationship_count | Number of entries in the `relationships` array of the SBOM. | long |
 | github_dev.dependencies.snapshot.report_id | ID of the SBOM report that GitHub generated for this collection. | keyword |
 | github_dev.dependencies.snapshot.requested_at | Time when the report was requested. | date |
 | github_dev.dependencies.sweep_started_at | Time when the collection of all selected repositories (a sweep) started. | date |
@@ -406,22 +420,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "94813ec8-454f-4717-892b-df3a71224396",
-        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
-        "name": "elastic-agent-92185",
+        "ephemeral_id": "5828afcb-fe54-4d9c-9517-4ccd0426cdc3",
+        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
+        "name": "elastic-agent-24749",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "91815",
+        "namespace": "58625",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
+        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -430,9 +444,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T17:02:58.167Z",
+        "created": "2026-12-09T19:52:26.841Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T17:03:09Z",
+        "ingested": "2026-12-09T19:52:37Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -532,29 +546,10 @@ An example event for `dependencies` looks as following:
                         "4.18.2"
                     ]
                 },
-                "relationships": {
-                    "relatedSpdxElement": [
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-npm-lodash-4.17.21-000001",
-                        "SPDXRef-npm-express-4.18.2-000002",
-                        "SPDXRef-cargo-internal-lib-none-000003"
-                    ],
-                    "relationshipType": [
-                        "DESCRIBES",
-                        "DEPENDS_ON",
-                        "DEPENDS_ON",
-                        "DEPENDS_ON"
-                    ],
-                    "spdxElementId": [
-                        "SPDXRef-DOCUMENT",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3"
-                    ]
-                },
                 "spdxVersion": "SPDX-2.3"
             },
             "snapshot": {
+                "array_object_count": 12,
                 "package_count": 4,
                 "package_name_versions": [
                     "com.github.example-org/repo-alpha@main",
@@ -564,9 +559,9 @@ An example event for `dependencies` looks as following:
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T17:02:56.000Z"
+                "requested_at": "2026-12-09T19:52:24.000Z"
             },
-            "sweep_started_at": "2026-12-09T17:02:56.155Z"
+            "sweep_started_at": "2026-12-09T19:52:24.831Z"
         }
     },
     "input": {

@@ -1,22 +1,22 @@
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "94813ec8-454f-4717-892b-df3a71224396",
-        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
-        "name": "elastic-agent-92185",
+        "ephemeral_id": "5828afcb-fe54-4d9c-9517-4ccd0426cdc3",
+        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
+        "name": "elastic-agent-24749",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "91815",
+        "namespace": "58625",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
+        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -25,9 +25,9 @@
         "category": [
             "package"
         ],
-        "created": "2026-12-09T17:02:58.167Z",
+        "created": "2026-12-09T19:52:26.841Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T17:03:09Z",
+        "ingested": "2026-12-09T19:52:37Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -127,29 +127,10 @@
                         "4.18.2"
                     ]
                 },
-                "relationships": {
-                    "relatedSpdxElement": [
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-npm-lodash-4.17.21-000001",
-                        "SPDXRef-npm-express-4.18.2-000002",
-                        "SPDXRef-cargo-internal-lib-none-000003"
-                    ],
-                    "relationshipType": [
-                        "DESCRIBES",
-                        "DEPENDS_ON",
-                        "DEPENDS_ON",
-                        "DEPENDS_ON"
-                    ],
-                    "spdxElementId": [
-                        "SPDXRef-DOCUMENT",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3"
-                    ]
-                },
                 "spdxVersion": "SPDX-2.3"
             },
             "snapshot": {
+                "array_object_count": 12,
                 "package_count": 4,
                 "package_name_versions": [
                     "com.github.example-org/repo-alpha@main",
@@ -159,9 +140,9 @@
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T17:02:56.000Z"
+                "requested_at": "2026-12-09T19:52:24.000Z"
             },
-            "sweep_started_at": "2026-12-09T17:02:56.155Z"
+            "sweep_started_at": "2026-12-09T19:52:24.831Z"
         }
     },
     "input": {

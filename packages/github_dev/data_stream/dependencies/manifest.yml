@@ -108,6 +108,15 @@ streams:
         required: true
         show_user: false
         default: 100
+      - name: max_array_objects
+        type: integer
+        title: Maximum objects in arrays
+        description: >-
+          Elasticsearch rejects a document that has more than `index.mapping.array_objects.limit` objects in arrays (default 50,000, not changeable on Elastic Cloud Serverless). In an SBOM, the packages, the external references of the packages and the relationships all count. When an SBOM has more objects than this value, the integration writes an error document with `error.type` `sbom_too_large` instead of the SBOM, so the repository is not lost silently. If you raised `index.mapping.array_objects.limit` on a self-managed deployment or Elastic Cloud Hosted, set the same value here. 0 turns the check off. Negative values are not valid.
+        multi: false
+        required: true
+        show_user: false
+        default: 50000
       - name: http_client_timeout
         type: text
         title: HTTP Client Timeout

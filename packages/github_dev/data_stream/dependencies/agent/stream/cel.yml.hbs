@@ -44,6 +44,7 @@ state:
   max_pending_reports: {{max_pending_reports}}
   max_retries: {{max_retries}}
   batch_size: {{batch_size}}
+  max_array_objects: {{max_array_objects}}
 redact:
   fields:
     - access_token
@@ -85,6 +86,7 @@ program: |-
     "max_pending_reports": int(state.max_pending_reports),
     "max_retries": int(state.max_retries),
     "page_size": int(state.batch_size),
+    "max_array_objects": int(state.max_array_objects),
     "has_queue": state.?queue.orValue(null) != null,
     "queue": state.?queue.orValue([]),
     "pending": state.?pending.orValue(state.?cursor.pending.orValue({})),
@@ -118,7 +120,8 @@ program: |-
       : (settings.check_wait_seconds < 1) ? "Report check interval must be at least 1s."
       : (settings.report_timeout_seconds < 1) ? "Pending report timeout must be at least 1s."
       : (settings.max_retries < 1) ? "Maximum tries per request must be at least 1."
-      : (settings.page_size < 1 || settings.page_size > 100) ? "Page size must be between 1 and 100." : "",
+      : (settings.page_size < 1 || settings.page_size > 100) ? "Page size must be between 1 and 100."
+      : (settings.max_array_objects < 0) ? "Maximum objects in arrays must be 0 or more. Use 0 to turn the check off." : "",
     }.as(facts,
       {
         "action": (settings.fatal != "") ?
@@ -487,29 +490,67 @@ program: |-
                     )
                   )
                 :
-                  // The report was downloaded. Emit the SBOM as received, with the repository and snapshot details.
+                  // The report was downloaded.
+                  // Count the objects in arrays the way Elasticsearch does for index.mapping.array_objects.limit:
+                  // every object that is an element of an array counts, also inside other arrays and also in a field
+                  // that is not indexed. Measured: packages, the externalRefs of every package, and relationships.
+                  {
+                    "packages": (type(reply.body.packages) == list) ? reply.body.packages : [],
+                    "relationships": (type(reply.body.?relationships.orValue(null)) == list) ? reply.body.relationships : [],
+                  }.as(parts,
+                  {
+                    "package_count": size(parts.packages),
+                    "relationship_count": size(parts.relationships),
+                    "ref_count": (parts.packages.map(entry, (type(entry) == map && type(entry.?externalRefs.orValue(null)) == list) ? size(entry.externalRefs) : 0) + [0]).sum(),
+                  }.as(counts,
+                  counts.with({"array_object_count": counts.package_count + counts.ref_count + counts.relationship_count}).as(counts,
                   state.with(
                     {
                       "pending": settings.pending.drop([plan.report.report_id]),
                       "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.report.report_id])},
                       "resume_after": reply.pause_until,
                       "events": [
-                        {
-                          "message": {
-                            "record_type": "sbom",
-                            "collected_at": string(now),
-                            "sweep_started_at": plan.sweep_started_at,
-                            "repository": plan.report.repository,
-                            "snapshot": {
-                              "report_id": plan.report.report_id,
-                              "requested_at": string(timestamp(int(plan.report.requested_at))),
-                            },
-                            "sbom": reply.body,
-                          }.encode_json(),
-                        },
+                        (settings.max_array_objects > 0 && counts.array_object_count > settings.max_array_objects) ?
+                          // Elasticsearch would reject this document (it goes to the failure store, without a trace in the
+                          // data stream). Write an error document with the SBOM metadata and the counts instead.
+                          {
+                            "message": plan.error_base.with(
+                              {
+                                "error": {
+                                  "stage": "sbom_too_large",
+                                  "message": "The SBOM has " + string(counts.array_object_count) + " objects in arrays (" + string(counts.package_count) + " packages, " + string(counts.ref_count) + " external references and " + string(counts.relationship_count) + " relationships). This is more than the limit of " + string(settings.max_array_objects) + " objects in arrays per document that Elasticsearch accepts (index.mapping.array_objects.limit), so the SBOM was not stored. Add the repository to Exclude repositories, or on self-managed Elasticsearch raise index.mapping.array_objects.limit and set Maximum objects in arrays to the same value.",
+                                },
+                                "snapshot": {
+                                  "report_id": plan.report.report_id,
+                                  "requested_at": string(timestamp(int(plan.report.requested_at))),
+                                  "package_count": counts.package_count,
+                                  "relationship_count": counts.relationship_count,
+                                  "array_object_count": counts.array_object_count,
+                                },
+                                "sbom": reply.body.drop(["packages", "relationships"]),
+                              }
+                            ).encode_json(),
+                          }
+                        :
+                          // Emit the SBOM as received, with the repository and snapshot details.
+                          {
+                            "message": {
+                              "record_type": "sbom",
+                              "collected_at": string(now),
+                              "sweep_started_at": plan.sweep_started_at,
+                              "repository": plan.report.repository,
+                              "snapshot": {
+                                "report_id": plan.report.report_id,
+                                "requested_at": string(timestamp(int(plan.report.requested_at))),
+                                "array_object_count": counts.array_object_count,
+                              },
+                              "sbom": reply.body,
+                            }.encode_json(),
+                          },
                       ],
                       "want_more": true,
                     }
+                  )))
                   )
               )
             :

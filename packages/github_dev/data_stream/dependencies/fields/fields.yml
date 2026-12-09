@@ -77,10 +77,14 @@
               description: Time when the report was requested.
             - name: package_count
               type: long
-              description: Number of entries in `sbom.packages`. It includes the entry for the repository itself.
+              description: Number of entries in the `packages` array of the SBOM. It includes the entry for the repository itself. On an `sbom_too_large` error document the SBOM arrays are not stored, and this field still has the number.
             - name: relationship_count
               type: long
-              description: Number of entries in `sbom.relationships`.
+              description: Number of entries in the `relationships` array of the SBOM.
+            - name: array_object_count
+              type: long
+              description: >-
+                Number of objects in arrays of the SBOM: the entries of `sbom.packages`, the `externalRefs` of every package, and the entries of `sbom.relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document.
             - name: package_name_versions
               type: keyword
               description: >-
@@ -161,15 +165,7 @@
                       type: keyword
                       description: Package URL (purl) of the package.
             - name: relationships
-              type: group
-              description: Relationships between the entries of `packages` as received. It can contain duplicates.
-              fields:
-                - name: spdxElementId
-                  type: keyword
-                  description: SPDX ID of the source of the relationship.
-                - name: relatedSpdxElement
-                  type: keyword
-                  description: SPDX ID of the target of the relationship.
-                - name: relationshipType
-                  type: keyword
-                  description: Type of the relationship, `DESCRIBES` or `DEPENDS_ON`.
+              type: object
+              enabled: false
+              description: >-
+                Relationships between the entries of `packages` as received, each with `spdxElementId`, `relatedSpdxElement` and `relationshipType` (`DESCRIBES` or `DEPENDS_ON`). It can contain duplicates. It is kept in the document source but is not indexed, so it cannot be searched or used in aggregations. Use `snapshot.relationship_count` for the number of entries.

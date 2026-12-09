@@ -716,19 +716,19 @@
                                         "isMetric": true
                                     }
                                 ],
-                                "layerId": "f4071d40-bcef-68af-2f9a-714b7a8f7772",
+                                "layerId": "fe3fc036-84d6-e5b9-f68b-e2a859f9a46e",
                                 "layerType": "data"
                             },
                             "query": {
-                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\")\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(github_dev.dependencies.snapshot.package_count), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
+                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\"), sbom_packages = CASE(event.kind == \"asset\", github_dev.dependencies.snapshot.package_count, 0)\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(sbom_packages), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "f4071d40-bcef-68af-2f9a-714b7a8f7772": {
+                                        "fe3fc036-84d6-e5b9-f68b-e2a859f9a46e": {
                                             "query": {
-                                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\")\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(github_dev.dependencies.snapshot.package_count), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\"), sbom_packages = CASE(event.kind == \"asset\", github_dev.dependencies.snapshot.package_count, 0)\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(sbom_packages), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
                                             },
                                             "columns": [
                                                 {
