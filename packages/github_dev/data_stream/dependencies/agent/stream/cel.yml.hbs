@@ -492,18 +492,21 @@ program: |-
                 :
                   // The report was downloaded.
                   // Count the objects in arrays the way Elasticsearch does for index.mapping.array_objects.limit:
-                  // every object that is an element of an array counts, also inside other arrays and also in a field
-                  // that is not indexed. Measured: packages, the externalRefs of every package, and relationships.
+                  // every object that is an element of an array counts, also inside another array (for example the
+                  // externalRefs of a package) and also in a field that is not indexed. Strings in arrays do not count.
+                  // The count covers every top-level array of the SBOM and the arrays inside the objects of those arrays
+                  // (two levels, which is all that SPDX 2.3 has), so an array that GitHub adds later is counted too.
                   {
-                    "packages": (type(reply.body.packages) == list) ? reply.body.packages : [],
-                    "relationships": (type(reply.body.?relationships.orValue(null)) == list) ? reply.body.relationships : [],
-                  }.as(parts,
-                  {
-                    "package_count": size(parts.packages),
-                    "relationship_count": size(parts.relationships),
-                    "ref_count": (parts.packages.map(entry, (type(entry) == map && type(entry.?externalRefs.orValue(null)) == list) ? size(entry.externalRefs) : 0) + [0]).sum(),
+                    "package_count": (type(reply.body.packages) == list) ? size(reply.body.packages) : 0,
+                    "relationship_count": (type(reply.body.?relationships.orValue(null)) == list) ? size(reply.body.relationships) : 0,
+                    "array_object_count": (
+                      reply.body.map(key, reply.body[key]).filter(value, type(value) == list).map(items,
+                        items.filter(element, type(element) == map).as(objects,
+                          size(objects) + (objects.map(object, (object.map(key, (type(object[key]) == list) ? size(object[key].filter(inner, type(inner) == map)) : 0) + [0]).sum()) + [0]).sum()
+                        )
+                      ) + [0]
+                    ).sum(),
                   }.as(counts,
-                  counts.with({"array_object_count": counts.package_count + counts.ref_count + counts.relationship_count}).as(counts,
                   state.with(
                     {
                       "pending": settings.pending.drop([plan.report.report_id]),
@@ -518,7 +521,7 @@ program: |-
                               {
                                 "error": {
                                   "stage": "sbom_too_large",
-                                  "message": "The SBOM has " + string(counts.array_object_count) + " objects in arrays (" + string(counts.package_count) + " packages, " + string(counts.ref_count) + " external references and " + string(counts.relationship_count) + " relationships). This is more than the limit of " + string(settings.max_array_objects) + " objects in arrays per document that Elasticsearch accepts (index.mapping.array_objects.limit), so the SBOM was not stored. Add the repository to Exclude repositories, or on self-managed Elasticsearch raise index.mapping.array_objects.limit and set Maximum objects in arrays to the same value.",
+                                  "message": "The SBOM has " + string(counts.array_object_count) + " objects in arrays (" + string(counts.package_count) + " packages, " + string(counts.relationship_count) + " relationships and the other objects in arrays). This is more than the limit of " + string(settings.max_array_objects) + " objects in arrays per document that Elasticsearch accepts (index.mapping.array_objects.limit), so the SBOM was not stored. Add the repository to Exclude repositories (organization mode) or remove it from Repositories (repository list mode), or on self-managed Elasticsearch raise index.mapping.array_objects.limit and set Maximum objects in arrays to the same value.",
                                 },
                                 "snapshot": {
                                   "report_id": plan.report.report_id,
@@ -550,8 +553,7 @@ program: |-
                       ],
                       "want_more": true,
                     }
-                  )))
-                  )
+                  ))
               )
             :
               // The request failed. Stop the run, retry, or give up on this repository or report.

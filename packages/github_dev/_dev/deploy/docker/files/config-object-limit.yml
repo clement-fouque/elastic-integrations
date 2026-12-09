@@ -236,6 +236,85 @@ rules:
             - 'text/plain; charset=utf-8'
         body: |-
           {"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"com.github.example-org/repo-relationships-over-limit","documentNamespace":"https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000002003","creationInfo":{"creators":["Tool: protobom-v0.0.0-example","Tool: GitHub.com-Dependency-Graph","Tool: dependabot"],"created":"2026-12-09T09:00:00Z"},"packages":[{"name":"com.github.example-org/repo-relationships-over-limit","SPDXID":"SPDXRef-github-example-org-repo-relationships-over-limit-main-a1b2c3","versionInfo":"main","downloadLocation":"git+https://github.example.com/example-org/repo-relationships-over-limit","filesAnalyzed":false,"licenseDeclared":"Apache-2.0","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:github/example-org/repo-relationships-over-limit@main"}]}{{ range $i := 3 }},{"name":"synthetic-package-{{ $i }}","SPDXID":"SPDXRef-npm-synthetic-package-{{ $i }}","versionInfo":"1.0.{{ $i }}","downloadLocation":"NOASSERTION","filesAnalyzed":false,"licenseConcluded":"MIT","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:npm/synthetic-package-{{ $i }}@1.0.{{ $i }}"}]}{{ end }}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relatedSpdxElement":"SPDXRef-github-example-org-repo-relationships-over-limit-main-a1b2c3","relationshipType":"DESCRIBES"}{{ range $i := 49992 }},{"spdxElementId":"SPDXRef-github-example-org-repo-relationships-over-limit-main-a1b2c3","relatedSpdxElement":"SPDXRef-npm-synthetic-package-{{ $i }}","relationshipType":"DEPENDS_ON"}{{ end }}]}
+  - path: /repos/example-org/repo-extra-array-over-limit
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json; charset=utf-8'
+          X-Ratelimit-Limit:
+            - '5000'
+          X-Ratelimit-Remaining:
+            - '4990'
+          X-Ratelimit-Resource:
+            - 'core'
+          X-Ratelimit-Reset:
+            - '{{ (now "1h").Unix }}'
+        body: |-
+          {"id":2006,"node_id":"R_kgDOEXAMPLE2006","name":"repo-extra-array-over-limit","full_name":"example-org/repo-extra-array-over-limit","private":true,"owner":{"login":"example-org","id":9001,"type":"Organization"},"html_url":"https://github.example.com/example-org/repo-extra-array-over-limit","fork":false,"archived":false,"disabled":false,"visibility":"private","default_branch":"main","pushed_at":"2026-12-01T10:00:00Z"}
+  - path: /repos/example-org/repo-extra-array-over-limit/dependency-graph/sbom/generate-report
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 201
+        headers:
+          Content-Type:
+            - 'application/json; charset=utf-8'
+          X-Ratelimit-Limit:
+            - '5000'
+          X-Ratelimit-Remaining:
+            - '99'
+          X-Ratelimit-Resource:
+            - 'dependency_sbom'
+          X-Ratelimit-Reset:
+            - '{{ (now "1h").Unix }}'
+        body: |-
+          {"sbom_url":"https://api.github.com/repos/example-org/repo-extra-array-over-limit/dependency-graph/sbom/fetch-report/11111111-2222-4333-8444-000000002006"}
+  - path: /repos/example-org/repo-extra-array-over-limit/dependency-graph/sbom/fetch-report/11111111-2222-4333-8444-000000002006
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 302
+        headers:
+          Location:
+            - 'http://{{ slice .request.host 0 (sum (len .request.host) -5) }}.:8090/blob/repo-extra-array-over-limit.json'
+          Content-Type:
+            - 'application/json; charset=utf-8'
+          X-Ratelimit-Limit:
+            - '5000'
+          X-Ratelimit-Remaining:
+            - '4990'
+          X-Ratelimit-Resource:
+            - 'core'
+          X-Ratelimit-Reset:
+            - '{{ (now "1h").Unix }}'
+        body: |-
+          {}
+  - path: /blob/repo-extra-array-over-limit.json
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - '.+'
+    responses:
+      - status_code: 401
+        body: '{"error":"The download request must not have an Authorization header"}'
+  - path: /blob/repo-extra-array-over-limit.json
+    methods: [GET]
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'text/plain; charset=utf-8'
+        body: |-
+          {"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"com.github.example-org/repo-extra-array-over-limit","documentNamespace":"https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000002006","creationInfo":{"creators":["Tool: protobom-v0.0.0-example","Tool: GitHub.com-Dependency-Graph","Tool: dependabot"],"created":"2026-12-09T09:00:00Z"},"packages":[{"name":"com.github.example-org/repo-extra-array-over-limit","SPDXID":"SPDXRef-github-example-org-repo-extra-array-over-limit-main-a1b2c3","versionInfo":"main","downloadLocation":"git+https://github.example.com/example-org/repo-extra-array-over-limit","filesAnalyzed":false,"licenseDeclared":"Apache-2.0","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:github/example-org/repo-extra-array-over-limit@main"}]}{{ range $i := 3 }},{"name":"synthetic-package-{{ $i }}","SPDXID":"SPDXRef-npm-synthetic-package-{{ $i }}","versionInfo":"1.0.{{ $i }}","downloadLocation":"NOASSERTION","filesAnalyzed":false,"licenseConcluded":"MIT","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:npm/synthetic-package-{{ $i }}@1.0.{{ $i }}"}]}{{ end }}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relatedSpdxElement":"SPDXRef-github-example-org-repo-extra-array-over-limit-main-a1b2c3","relationshipType":"DESCRIBES"}{{ range $i := 1 }},{"spdxElementId":"SPDXRef-github-example-org-repo-extra-array-over-limit-main-a1b2c3","relatedSpdxElement":"SPDXRef-npm-synthetic-package-{{ $i }}","relationshipType":"DEPENDS_ON"}{{ end }}],"annotations":[{{ range $i := 50000 }}{{ if $i }},{{ end }}{"annotationType":"OTHER","annotator":"Tool: synthetic","annotationDate":"2026-12-09T09:00:00Z","comment":"synthetic annotation {{ $i }}"}{{ end }}]}
   - path: /repos/example-org/repo-at-limit
     methods: [GET]
     request_headers:
