@@ -25,7 +25,7 @@ The integration uses only the asynchronous SBOM report flow of the GitHub REST A
 
 A full collection of all selected repositories is called a sweep. A new sweep starts every `Interval` (24 hours by default). Sweeps never overlap: if a sweep takes longer than the interval, the next sweep starts after it ends. The integration does not skip repositories that did not change. Every sweep stores a new snapshot of every selected repository.
 
-The integration saves its progress, so that a restart continues the sweep and the reports that were requested but not yet downloaded. The saved progress is small: the number of repositories already handled and the list of pending reports. If the set of repositories changes between a restart and the resumed sweep, a repository can be collected twice or be skipped until the next sweep.
+The integration saves its progress, so that a restart continues the sweep and the reports that were requested but not yet downloaded. The saved progress is small: the number of repositories already handled and the list of pending reports. A sweep that stopped with an error is not resumed: the next interval starts again from the first repository. If the set of repositories changes between a restart and the resumed sweep, a repository can be collected twice or be skipped until the next sweep.
 
 When GitHub says that a rate limit is used up, the integration waits for the time that GitHub gives in the response headers. It does not use fixed limits.
 
@@ -110,14 +110,14 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 2. Enter the **Access token**.
 3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, or if you set **Include repositories** or **Exclude repositories** together with **Repositories**, the integration writes one error document with the type `configuration` and stops. Values of zero for the report settings and a page size outside 1 to 100 are rejected in the same way.
    * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. A repository in both lists is excluded.
-   * **Repositories**: a list of `owner/repository` names. An entry without an owner is a configuration error.
+   * **Repositories**: a list of `owner/repository` names. An entry must be `owner/repository`. The owner can have letters, digits and hyphens, and the repository name can have letters, digits, hyphens, underscores and dots. Any other value is a configuration error. The organization name is checked in the same way.
 4. Optionally change the other settings:
 
 | Setting | Default | Meaning |
 |---|---|---|
 | Interval | `24h` | Time between two sweeps. |
 | Report check interval | `10s` | Time between two checks of a report that is not ready. Each check uses one request from the GitHub rate limit. |
-| Pending report timeout | `30m` | After this time a report that is not ready is dropped and an error document is written. |
+| Pending report timeout | `6h` | A report that is still pending when it is checked after this time (counted from the report request) is dropped and an error document is written. A report is never dropped without a check, so a long rate limit wait does not drop reports. Keep it above one hour (the longest rate limit wait) and below one week (the time GitHub keeps a report). This setting is hidden by default and can be changed under advanced options. |
 | Maximum pending reports | `50` | Reports that are requested and not yet downloaded. No more reports are requested until some are downloaded. |
 | Maximum tries per request | `3` | Tries for one repository or report before an error document is written. Rate limit pauses are not counted. |
 | Page size | `100` | Repositories per page when an organization is listed. |
@@ -130,12 +130,12 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 
 ## Troubleshooting
 
-- No data after the integration was added: a sweep of many repositories takes time. GitHub allows about 100 report requests per minute, and every report needs at least one more request from a budget of 5,000 per hour. A sweep of 6,000 repositories takes more than an hour.
+- No data after the integration was added: a sweep of many repositories takes time. GitHub has been observed to allow about 100 report requests per minute (this limit is not documented), and every report needs at least one more request from a budget of 5,000 per hour. A sweep of 6,000 repositories takes more than an hour.
 - `generate_report` error with status 404: GitHub answers 404 when the repository does not exist, when the token has no access to it, when the repository was renamed, or when the dependency graph is disabled for it. The integration does not make an extra request to tell these apart. Archived repositories and forks often return 404.
 - `fetch_report` error with status 404: the report does not exist or has expired.
-- Status 401 (`Bad credentials`): the token is invalid, revoked or expired. The integration writes exactly one error document, and the input goes into a degraded state. The next interval starts a new sweep. It does not try the other repositories with a bad token.
+- Status 401 (`Bad credentials`): the token is invalid, revoked or expired. The integration writes exactly one error document, and the input goes into a degraded state. The saved progress of the sweep is cleared, so the next interval starts a new sweep from the first repository (it does not continue the failed sweep). This is the same for every failure that stops the run: configuration errors, a next page URL outside the API URL, and an organization with no selected repository. It does not try the other repositories with a bad token.
 - Status 403 that is not a rate limit: the token has no permission, or SAML single sign-on is not authorized for the token.
-- `report_timeout` error: GitHub did not finish the report within `Pending report timeout`. The repository is collected again in the next sweep.
+- `report_timeout` error: a check made after `Pending report timeout` still showed that GitHub had not finished the report. The repository is collected again in the next sweep.
 - Download errors on Elastic Agent older than 9.5.7 or 9.6.0 (`http: read on closed response body`): upgrade Elastic Agent.
 - Documents are missing and the Elastic Agent logs show errors from the Elasticsearch output with status 413: the SBOM is larger than Elasticsearch accepts. See "Performance and scaling".
 
@@ -163,7 +163,7 @@ These APIs are used with this integration:
 * `GET /orgs/{org}/repos`: lists the repositories of an organization (organization mode).
 * `GET /repos/{owner}/{repo}`: reads a repository (repository list mode).
 * `GET /repos/{owner}/{repo}/dependency-graph/sbom/generate-report`: asks for an SBOM report.
-* `GET /repos/{owner}/{repo}/dependency-graph/sbom/fetch-report/{sbom_uuid}`: checks the report. When it is ready GitHub redirects to a temporary download location.
+* `GET /repos/{owner}/{repo}/dependency-graph/sbom/fetch-report/{sbom_uuid}`: checks the report. When it is ready GitHub redirects to a temporary download location. The integration sets `resource.redirect.forward_headers: false`, so the access token is never sent to the download location (accepted by Elastic Agent 9.5.7 and later).
 
 The synchronous endpoint `GET /repos/{owner}/{repo}/dependency-graph/sbom` is deprecated by GitHub and is never used.
 

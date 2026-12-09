@@ -14,6 +14,8 @@ resource.ssl: {{ssl}}
 resource.timeout: {{http_client_timeout}}
 {{/if}}
 resource.url: {{api_url}}
+# The report download URL is on another host. Never forward the Authorization header to it.
+resource.redirect.forward_headers: false
 state:
   access_token: {{access_token}}
 {{#if owner}}
@@ -98,15 +100,18 @@ program: |-
     // Step 1: decide what to do now. No request is made here.
     {
       "pending_list": settings.pending.values(),
-      "due_reports": settings.pending.values().filter(report, int(report.next_check_at) <= settings.now_seconds),
-      "timed_out_reports": settings.pending.values().filter(report, int(report.requested_at) + settings.report_timeout_seconds <= settings.now_seconds),
+      // A report is checked when its check time has come, and also when its deadline has passed.
+      // A report is never dropped without a check: the deadline only decides what a "still pending" answer means.
+      "due_reports": settings.pending.values().filter(report, int(report.next_check_at) <= settings.now_seconds || int(report.requested_at) + settings.report_timeout_seconds <= settings.now_seconds),
       "head": (size(settings.queue) > 0) ? (settings.queue[0]) : {},
       "queue_size": size(settings.queue),
       // Empty when the settings are valid, otherwise the message of the configuration error.
       "config_error": (settings.owner != "") == (size(settings.listed_repositories) > 0) ?
         "Invalid repository selection: set either Organization or Repositories, not both and not neither."
-      : (settings.owner == "" && settings.listed_repositories.exists(name, name.split("/").size() != 2 || name.split("/")[0] == "" || name.split("/")[1] == "")) ?
-        "Each entry of Repositories must have the form owner/repository, for example example-org/example-repo."
+      : (settings.owner != "" && !settings.owner.matches("^[A-Za-z0-9-]{1,39}$")) ?
+        "Organization must be a GitHub login: 1 to 39 letters, digits or hyphens."
+      : (settings.owner == "" && settings.listed_repositories.exists(name, !name.matches("^[A-Za-z0-9-]{1,39}/[A-Za-z0-9._-]{1,100}$") || name.split("/")[1] in [".", ".."])) ?
+        "Each entry of Repositories must have the form owner/repository, for example example-org/example-repo. The owner can have letters, digits and hyphens. The repository name can have letters, digits, hyphens, underscores and dots."
       : (settings.owner == "" && (size(settings.include_names) > 0 || size(settings.exclude_names) > 0)) ?
         "Include repositories and Exclude repositories can only be used with Organization."
       : (settings.max_pending_reports < 1) ? "Maximum pending reports must be at least 1."
@@ -124,8 +129,6 @@ program: |-
           "wait"
         : !settings.has_queue ?
           ((settings.owner != "") ? "discover" : "list_selected")
-        : (size(facts.timed_out_reports) > 0) ?
-          "expire_report"
         : (size(facts.due_reports) > 0) ?
           "check_report"
         : (facts.queue_size > 0 && size(facts.pending_list) < settings.max_pending_reports) ?
@@ -136,7 +139,6 @@ program: |-
         : (size(facts.pending_list) > 0) ? [1, int(facts.pending_list.map(report, report.next_check_at).min()) - settings.now_seconds].max() : 1,
         "config_error": facts.config_error,
         "report": (size(facts.due_reports) > 0) ? (facts.due_reports[0]) : {},
-        "expired_report": (size(facts.timed_out_reports) > 0) ? (facts.timed_out_reports[0]) : {},
         "repository": facts.head,
         "sweep_started_at": (settings.sweep_started_at != "") ? settings.sweep_started_at : string(now),
       }
@@ -188,9 +190,11 @@ program: |-
         )
       : (plan.action == "raise_fatal") ?
         // Write the error document once and report the failure in the input status.
-        // The state of this sweep is cleared, so the next run starts a new sweep.
+        // The state and the saved progress of this sweep are cleared, so the next run
+        // starts a new sweep from the first repository. The cursor is replaced as a whole.
         state.drop(["pending", "queue", "next_page_url", "discovered", "attempts", "resume_after", "fatal", "fatal_doc"]).with(
           {
+            "cursor": {"pending": {}},
             "events": {"message": settings.fatal_doc, "error": {"code": "GitHubDependencies", "id": "collection_stopped", "message": settings.fatal}},
             "want_more": false,
           }
@@ -222,15 +226,6 @@ program: |-
             "want_more": true,
           }
         )
-      : (plan.action == "expire_report") ?
-        state.with(
-          {
-            "pending": settings.pending.drop([plan.expired_report.report_id]),
-            "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.expired_report.report_id])},
-            "events": [{"message": plan.error_base.with({"repository": plan.expired_report.repository, "error": {"stage": "report_timeout", "message": "The SBOM report was still not ready after " + string(settings.report_timeout_seconds) + " seconds. The report was dropped."}}).encode_json()}],
-            "want_more": true,
-          }
-        )
       :
         // The steps below make one request.
         request("GET", plan.request_url).with(
@@ -258,10 +253,13 @@ program: |-
                 "limited": reply.status == 429 || reply.status == 403 && (
                   reply.remaining == "0" || reply.retry_after != "" || reply.body_text.contains("rate limit")
                 ),
-                "wait_seconds": (reply.retry_after != "") ?
+                // Wait time after a rate limit answer: Retry-After when it is a number of seconds;
+                // otherwise until the reset time, only when the primary limit is used up (remaining is 0);
+                // otherwise 60 seconds (a secondary rate limit usually has neither header).
+                "wait_seconds": (type(try(int(reply.retry_after))) == int) ?
                   int(reply.retry_after)
-                : (reply.reset != "") ? (int(reply.reset) - settings.now_seconds + 1) : 60,
-                "pause_until": (reply.remaining == "0" && reply.reset != "") ? (int(reply.reset) + 1) : 0,
+                : (reply.remaining == "0" && type(try(int(reply.reset))) == int) ? (int(reply.reset) - settings.now_seconds + 1) : 60,
+                "pause_until": (reply.remaining == "0" && type(try(int(reply.reset))) == int) ? (int(reply.reset) + 1) : 0,
                 "next_page_url": reply.link.split(",").map(part, part.contains("rel=\"next\""), part.split(";")[0].trim_space().trim("<>")).as(urls, (size(urls) > 0) ? (urls[0]) : ""),
                 // A successful status with a body of the wrong shape is a failure.
                 "valid": (reply.status == 200 || reply.status == 201) && (
@@ -335,6 +333,18 @@ program: |-
                   "events": [],
                 }
               )
+            : (reply.kind == "pending" && int(plan.report.requested_at) + settings.report_timeout_seconds <= settings.now_seconds) ?
+              // The report is still being generated and this check was made after its deadline.
+              // Only now is the report dropped, with an error document.
+              state.with(
+                {
+                  "pending": settings.pending.drop([plan.report.report_id]),
+                  "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.report.report_id])},
+                  "resume_after": reply.pause_until,
+                  "events": [{"message": plan.error_base.with({"error": {"stage": "report_timeout", "message": "The SBOM report was still not ready when it was checked " + string(settings.now_seconds - int(plan.report.requested_at)) + " seconds after it was requested (limit " + string(settings.report_timeout_seconds) + " seconds). The report was dropped.", "status_code": reply.status, "request_id": reply.request_id}}).encode_json()}],
+                  "want_more": true,
+                }
+              )
             : (reply.kind == "pending") ?
               // The report is still being generated. Check it again later.
               state.with(
@@ -394,6 +404,23 @@ program: |-
                           "discovered": settings.discovered + fetched,
                           "attempts": 0,
                           "resume_after": reply.pause_until,
+                          "events": [{"retry": true}],
+                          "want_more": true,
+                        }
+                      )
+                    : (size((settings.discovered + fetched).filter(repository,
+                        (
+                          size(settings.include_names) == 0 || repository.name in settings.include_names ||
+                          repository.full_name in settings.include_names
+                        ) && !(
+                          repository.name in settings.exclude_names || repository.full_name in settings.exclude_names
+                        )
+                      )) == 0) ?
+                      // Nothing is selected. Report it once instead of finishing without a trace.
+                      state.with(
+                        {
+                          "fatal": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them.",
+                          "fatal_doc": plan.error_base.with({"error": {"stage": plan.stage, "message": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them."}}).encode_json(),
                           "events": [{"retry": true}],
                           "want_more": true,
                         }

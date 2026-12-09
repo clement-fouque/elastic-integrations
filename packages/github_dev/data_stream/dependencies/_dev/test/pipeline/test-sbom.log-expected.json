@@ -551,6 +551,79 @@
                 "forwarded",
                 "github-dependencies"
             ]
+        },
+        {
+            "@timestamp": "2026-12-09T09:00:03.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "package"
+                ],
+                "created": "2026-12-09T09:00:30.123Z",
+                "kind": "asset",
+                "outcome": "success",
+                "type": [
+                    "info"
+                ]
+            },
+            "github_dev": {
+                "dependencies": {
+                    "repository": {
+                        "archived": true,
+                        "default_branch": "main",
+                        "disabled": false,
+                        "fork": false,
+                        "full_name": "example-org/repo-empty",
+                        "html_url": "https://github.example.com/example-org/repo-empty",
+                        "id": 1011,
+                        "name": "repo-empty",
+                        "node_id": "R_kgDOEXAMPLE1011",
+                        "owner": {
+                            "id": 9001,
+                            "login": "example-org",
+                            "type": "Organization"
+                        },
+                        "private": true,
+                        "pushed_at": "2026-12-01T10:00:00.000Z",
+                        "visibility": "private"
+                    },
+                    "sbom": {
+                        "SPDXID": "SPDXRef-DOCUMENT",
+                        "creationInfo": {
+                            "created": "2026-12-09T09:00:03Z",
+                            "creators": [
+                                "Tool: protobom-v0.0.0-example",
+                                "Tool: GitHub.com-Dependency-Graph",
+                                "Tool: dependabot"
+                            ]
+                        },
+                        "dataLicense": "CC0-1.0",
+                        "documentNamespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000001011",
+                        "name": "com.github.example-org/repo-empty",
+                        "packages": [],
+                        "relationships": [],
+                        "spdxVersion": "SPDX-2.3"
+                    },
+                    "snapshot": {
+                        "package_count": 0,
+                        "package_name_versions": [],
+                        "relationship_count": 0,
+                        "report_id": "11111111-2222-4333-8444-000000001011",
+                        "requested_at": "2026-12-09T08:59:58.000Z"
+                    },
+                    "sweep_started_at": "2026-12-09T08:59:50.000Z"
+                }
+            },
+            "organization": {
+                "id": "9001",
+                "name": "example-org"
+            },
+            "tags": [
+                "forwarded",
+                "github-dependencies"
+            ]
         }
     ]
 }
