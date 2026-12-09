@@ -84,7 +84,7 @@
             - name: array_object_count
               type: long
               description: >-
-                Number of objects in arrays of the SBOM: the entries of `sbom.packages`, the `externalRefs` of every package, and the entries of `sbom.relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document.
+                Number of objects in arrays of the SBOM: every object in the top-level arrays and in the arrays directly inside those objects, for example `packages`, their `externalRefs` and `relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document.
             - name: package_name_versions
               type: keyword
               description: >-

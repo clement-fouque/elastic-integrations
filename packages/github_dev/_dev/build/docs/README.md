@@ -221,7 +221,7 @@ To find these repositories, search for `error.type: sbom_too_large`, or use the 
 
 ### `relationships` is stored but not searchable
 
-`github_dev.dependencies.sbom.relationships` is stored in the document source as received, but it is not indexed (`enabled: false`). You can see it in Discover and in the document, but you cannot search or aggregate on its fields, for example `relationshipType`. The number of entries is in `github_dev.dependencies.snapshot.relationship_count`. The package search does not need relationships. Not indexing them saves index size and mapping work, but it does not lower the object count for the limit above.
+`github_dev.dependencies.sbom.relationships` is stored in the document source as received, but it is not indexed (`enabled: false`). You can see it in the document view of Discover, but you cannot search it, and ES|QL cannot return it (it comes back as `null`). You cannot aggregate on its fields either, for example `relationshipType`. The number of entries is in `github_dev.dependencies.snapshot.relationship_count`. The package search does not need relationships. Not indexing them saves index size and mapping work, but it does not lower the object count for the limit above.
 
 ### Documents lost together with a large one
 
