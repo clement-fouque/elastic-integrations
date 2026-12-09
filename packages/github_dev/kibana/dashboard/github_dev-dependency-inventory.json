@@ -1,0 +1,1855 @@
+{
+    "attributes": {
+        "title": "[Logs GitHub Dev] Dependency inventory",
+        "description": "Dependency inventory of GitHub repositories from SPDX SBOMs. Each sweep adds one document per repository, so counts are per document in the time range. The default time range is one day, which is one sweep with the default 24 hour interval.",
+        "panelsJSON": [
+            {
+                "panelIndex": "154bce38-fc12-e8d3-d286-356bda8ca15d",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 5,
+                    "i": "154bce38-fc12-e8d3-d286-356bda8ca15d"
+                },
+                "type": "visualization",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "savedVis": {
+                        "type": "markdown",
+                        "id": "",
+                        "title": "",
+                        "description": "",
+                        "params": {
+                            "fontSize": 12,
+                            "openLinksInNewTab": false,
+                            "markdown": "Each collection sweep stores one new SBOM document per repository, and there is no \"latest only\" view. The time range decides which sweeps are counted: with one day, you see one sweep. A longer range counts the same repository once per sweep.\nTo find a package at a version, use the **Package at version (name@version)** control. Do not combine the package name and version from other fields, because they do not keep the pairing.\n"
+                        },
+                        "uiState": {},
+                        "data": {
+                            "aggs": [],
+                            "searchSource": {
+                                "query": {
+                                    "query": "",
+                                    "language": "kuery"
+                                },
+                                "filter": []
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "panelIndex": "71565d8a-6f7b-78b1-9fa6-313cbf1805f3",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 12,
+                    "h": 5,
+                    "i": "71565d8a-6f7b-78b1-9fa6-313cbf1805f3",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Repositories collected",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "f3528cb0-6b24-345b-8cc7-deba4dd8de7c",
+                                "layerType": "data",
+                                "metricAccessor": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT(*)"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "f3528cb0-6b24-345b-8cc7-deba4dd8de7c": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT(*)"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
+                                                    "label": "Repositories collected",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
+                                                    "label": "Repositories collected",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "d69bf6a0-6bc4-4988-3e5b-3668f40e4dd7",
+                "gridData": {
+                    "x": 12,
+                    "y": 0,
+                    "w": 12,
+                    "h": 5,
+                    "i": "d69bf6a0-6bc4-4988-3e5b-3668f40e4dd7",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Repositories failed",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "12a98bda-3796-61d6-b518-d645b8e735c3",
+                                "layerType": "data",
+                                "metricAccessor": "fe104aee-e8e6-40e6-7d51-1ca9b9450beb",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS failures = COUNT(*)"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "12a98bda-3796-61d6-b518-d645b8e735c3": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS failures = COUNT(*)"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "failures",
+                                                    "columnId": "fe104aee-e8e6-40e6-7d51-1ca9b9450beb",
+                                                    "label": "Error documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "failures",
+                                                    "columnId": "fe104aee-e8e6-40e6-7d51-1ca9b9450beb",
+                                                    "label": "Error documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "b4f8fd80-fbc5-30dd-dc7f-fd0a2af2f448",
+                "gridData": {
+                    "x": 24,
+                    "y": 0,
+                    "w": 12,
+                    "h": 5,
+                    "i": "b4f8fd80-fbc5-30dd-dc7f-fd0a2af2f448",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Packages in all SBOMs",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "acd6a920-4168-5f1b-be72-13de73058810",
+                                "layerType": "data",
+                                "metricAccessor": "dd89b57a-f68c-aed0-d8df-460d43674d94",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = SUM(github_dev.dependencies.snapshot.package_count)"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "acd6a920-4168-5f1b-be72-13de73058810": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = SUM(github_dev.dependencies.snapshot.package_count)"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "dd89b57a-f68c-aed0-d8df-460d43674d94",
+                                                    "label": "Packages (with duplicates between repositories)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 2,
+                                                                "compact": true
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "dd89b57a-f68c-aed0-d8df-460d43674d94",
+                                                    "label": "Packages (with duplicates between repositories)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 2,
+                                                                "compact": true
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "c112122a-56e7-6a58-d7c8-30cdef16c1b9",
+                "gridData": {
+                    "x": 36,
+                    "y": 0,
+                    "w": 12,
+                    "h": 5,
+                    "i": "c112122a-56e7-6a58-d7c8-30cdef16c1b9",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Last collection",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "af780b4c-747f-9c42-d7be-a503d8611d66",
+                                "layerType": "data",
+                                "metricAccessor": "e15bf078-4b97-4aac-3098-691708f8aea4",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| STATS last_collection = MAX(event.created)\n| EVAL minutes_ago = DATE_DIFF(\"minutes\", last_collection, NOW())"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "af780b4c-747f-9c42-d7be-a503d8611d66": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| STATS last_collection = MAX(event.created)\n| EVAL minutes_ago = DATE_DIFF(\"minutes\", last_collection, NOW())"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "minutes_ago",
+                                                    "columnId": "e15bf078-4b97-4aac-3098-691708f8aea4",
+                                                    "label": "Minutes since the last document",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "minutes_ago",
+                                                    "columnId": "e15bf078-4b97-4aac-3098-691708f8aea4",
+                                                    "label": "Minutes since the last document",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "d9270cff-726e-cd38-849a-084fe798496b",
+                "gridData": {
+                    "x": 0,
+                    "y": 5,
+                    "w": 48,
+                    "h": 10,
+                    "i": "d9270cff-726e-cd38-849a-084fe798496b",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Collection sweeps",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "60c257b8-a81a-74c5-31e7-583e0999017f",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "38d283f8-eac7-dafd-e94b-994bfc32741d",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "41b6e118-7a08-eaf2-c931-97ed6d11442a",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "87b52ffc-aff6-341d-02c7-00568e27fb02",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "f4071d40-bcef-68af-2f9a-714b7a8f7772",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\")\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(github_dev.dependencies.snapshot.package_count), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "f4071d40-bcef-68af-2f9a-714b7a8f7772": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| EVAL is_sbom = TO_INTEGER(event.kind == \"asset\"), is_error = TO_INTEGER(event.outcome == \"failure\")\n| STATS repositories_collected = SUM(is_sbom), repositories_failed = SUM(is_error), packages = SUM(github_dev.dependencies.snapshot.package_count), last_document = MAX(event.created) BY sweep_started = github_dev.dependencies.sweep_started_at\n| SORT sweep_started DESC\n| LIMIT 50"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "sweep_started",
+                                                    "columnId": "60c257b8-a81a-74c5-31e7-583e0999017f",
+                                                    "label": "Sweep started",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories_collected",
+                                                    "columnId": "38d283f8-eac7-dafd-e94b-994bfc32741d",
+                                                    "label": "Repositories collected",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories_failed",
+                                                    "columnId": "41b6e118-7a08-eaf2-c931-97ed6d11442a",
+                                                    "label": "Error documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_document",
+                                                    "columnId": "87b52ffc-aff6-341d-02c7-00568e27fb02",
+                                                    "label": "Last document",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "sweep_started",
+                                                    "columnId": "60c257b8-a81a-74c5-31e7-583e0999017f",
+                                                    "label": "Sweep started",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories_collected",
+                                                    "columnId": "38d283f8-eac7-dafd-e94b-994bfc32741d",
+                                                    "label": "Repositories collected",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories_failed",
+                                                    "columnId": "41b6e118-7a08-eaf2-c931-97ed6d11442a",
+                                                    "label": "Error documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_document",
+                                                    "columnId": "87b52ffc-aff6-341d-02c7-00568e27fb02",
+                                                    "label": "Last document",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "d268903f-ea82-66f3-c39f-01e607c5f3cd",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "i": "d268903f-ea82-66f3-c39f-01e607c5f3cd",
+                    "sectionId": "f464e6c3-1918-96f6-7908-97684f221a62"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Errors by error type",
+                        "visualizationType": "lnsPie",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "1c00b715-d5cf-1df0-b634-a5979c202320",
+                                        "layerType": "data",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        },
+                                        "primaryGroups": [
+                                            "eb6d2cdb-cb84-09b7-bdf3-e1a737721587"
+                                        ],
+                                        "metrics": [
+                                            "1d68e0bd-fdad-553c-8c2b-d3494aba578b"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "categoryDisplay": "default",
+                                        "legendDisplay": "default",
+                                        "legendPosition": "right",
+                                        "nestedLegend": false
+                                    }
+                                ],
+                                "shape": "pie"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS errors = COUNT(*) BY error.type\n| SORT errors DESC\n| LIMIT 10"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "1c00b715-d5cf-1df0-b634-a5979c202320": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS errors = COUNT(*) BY error.type\n| SORT errors DESC\n| LIMIT 10"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "errors",
+                                                    "columnId": "1d68e0bd-fdad-553c-8c2b-d3494aba578b",
+                                                    "label": "errors",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "error.type",
+                                                    "columnId": "eb6d2cdb-cb84-09b7-bdf3-e1a737721587",
+                                                    "label": "error.type",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "errors",
+                                                    "columnId": "1d68e0bd-fdad-553c-8c2b-d3494aba578b",
+                                                    "label": "errors",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "error.type",
+                                                    "columnId": "eb6d2cdb-cb84-09b7-bdf3-e1a737721587",
+                                                    "label": "error.type",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "494b2a36-f444-871a-6e6f-12bb9c4b0aaa",
+                "gridData": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 32,
+                    "h": 12,
+                    "i": "494b2a36-f444-871a-6e6f-12bb9c4b0aaa",
+                    "sectionId": "f464e6c3-1918-96f6-7908-97684f221a62"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Repositories with errors",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "fc307011-3343-6488-9823-abc6bf0f9e56",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "c9759406-0db4-68c0-bac7-7a973d33e946",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "58f85c1b-b494-124c-cf70-e96375e6ced7",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "b600c258-2d55-ea1f-238a-688fc63bdde1",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "27301123-78bf-041d-84f5-f05972ba3704",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "7e1e66f3-e1bd-74c1-ffde-28ba37c26b25",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS documents = COUNT(*), last_error = MAX(@timestamp), message = MAX(TO_STRING(error.message)) BY repository = github_dev.dependencies.repository.full_name, error.type, http.response.status_code\n| SORT last_error DESC\n| LIMIT 100"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "7e1e66f3-e1bd-74c1-ffde-28ba37c26b25": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS documents = COUNT(*), last_error = MAX(@timestamp), message = MAX(TO_STRING(error.message)) BY repository = github_dev.dependencies.repository.full_name, error.type, http.response.status_code\n| SORT last_error DESC\n| LIMIT 100"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                                    "label": "Repository",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "error.type",
+                                                    "columnId": "fc307011-3343-6488-9823-abc6bf0f9e56",
+                                                    "label": "Error type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "http.response.status_code",
+                                                    "columnId": "c9759406-0db4-68c0-bac7-7a973d33e946",
+                                                    "label": "HTTP status",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "documents",
+                                                    "columnId": "58f85c1b-b494-124c-cf70-e96375e6ced7",
+                                                    "label": "Documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_error",
+                                                    "columnId": "b600c258-2d55-ea1f-238a-688fc63bdde1",
+                                                    "label": "Last error",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "message",
+                                                    "columnId": "27301123-78bf-041d-84f5-f05972ba3704",
+                                                    "label": "Message",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                                    "label": "Repository",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "error.type",
+                                                    "columnId": "fc307011-3343-6488-9823-abc6bf0f9e56",
+                                                    "label": "Error type",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "http.response.status_code",
+                                                    "columnId": "c9759406-0db4-68c0-bac7-7a973d33e946",
+                                                    "label": "HTTP status",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "documents",
+                                                    "columnId": "58f85c1b-b494-124c-cf70-e96375e6ced7",
+                                                    "label": "Documents",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_error",
+                                                    "columnId": "b600c258-2d55-ea1f-238a-688fc63bdde1",
+                                                    "label": "Last error",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "message",
+                                                    "columnId": "27301123-78bf-041d-84f5-f05972ba3704",
+                                                    "label": "Message",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "84a2ea75-763d-dcf1-ed1c-0185fbe19ea1",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "i": "84a2ea75-763d-dcf1-ed1c-0185fbe19ea1",
+                    "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Repositories by package ecosystem",
+                        "visualizationType": "lnsPie",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "7aa45eda-cf1d-b6d9-9963-fe13798b5b15",
+                                        "layerType": "data",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        },
+                                        "primaryGroups": [
+                                            "d4a2487f-d293-4c48-d6b6-6c6194310d47"
+                                        ],
+                                        "metrics": [
+                                            "375d7841-3375-ebf4-987d-9bd73cfc44e0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "categoryDisplay": "default",
+                                        "legendDisplay": "default",
+                                        "legendPosition": "right",
+                                        "nestedLegend": false
+                                    }
+                                ],
+                                "shape": "pie"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT(*) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "7aa45eda-cf1d-b6d9-9963-fe13798b5b15": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT(*) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "375d7841-3375-ebf4-987d-9bd73cfc44e0",
+                                                    "label": "repositories",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "package.type",
+                                                    "columnId": "d4a2487f-d293-4c48-d6b6-6c6194310d47",
+                                                    "label": "package.type",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "375d7841-3375-ebf4-987d-9bd73cfc44e0",
+                                                    "label": "repositories",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "package.type",
+                                                    "columnId": "d4a2487f-d293-4c48-d6b6-6c6194310d47",
+                                                    "label": "package.type",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "92ec3258-dd07-3109-fcb4-4c6954a7142c",
+                "gridData": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "i": "92ec3258-dd07-3109-fcb4-4c6954a7142c",
+                    "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Repositories by package license",
+                        "visualizationType": "lnsPie",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "ebb4a517-0ff5-470b-8b39-749ba1e41291",
+                                        "layerType": "data",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        },
+                                        "primaryGroups": [
+                                            "a6615122-6691-e048-4690-7e9817773ee6"
+                                        ],
+                                        "metrics": [
+                                            "375d7841-3375-ebf4-987d-9bd73cfc44e0"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "categoryDisplay": "default",
+                                        "legendDisplay": "default",
+                                        "legendPosition": "right",
+                                        "nestedLegend": false
+                                    }
+                                ],
+                                "shape": "pie"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT(*) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "ebb4a517-0ff5-470b-8b39-749ba1e41291": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT(*) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "375d7841-3375-ebf4-987d-9bd73cfc44e0",
+                                                    "label": "repositories",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "package.license",
+                                                    "columnId": "a6615122-6691-e048-4690-7e9817773ee6",
+                                                    "label": "package.license",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "375d7841-3375-ebf4-987d-9bd73cfc44e0",
+                                                    "label": "repositories",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "package.license",
+                                                    "columnId": "a6615122-6691-e048-4690-7e9817773ee6",
+                                                    "label": "package.license",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "62ea0b33-d78d-7351-c86a-5646ac8a0612",
+                "gridData": {
+                    "x": 32,
+                    "y": 0,
+                    "w": 16,
+                    "h": 12,
+                    "i": "62ea0b33-d78d-7351-c86a-5646ac8a0612",
+                    "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Most used packages",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "8c4741e6-04cc-f4e9-847f-69f4f960d089",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "1001daa6-0d23-c3a7-b1e1-0577bc4b097e",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "a5641211-9675-8d32-b0fd-da8aafd22a51",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT(*) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "a5641211-9675-8d32-b0fd-da8aafd22a51": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT(*) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "package.name",
+                                                    "columnId": "8c4741e6-04cc-f4e9-847f-69f4f960d089",
+                                                    "label": "Package",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "1001daa6-0d23-c3a7-b1e1-0577bc4b097e",
+                                                    "label": "Repositories",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "package.name",
+                                                    "columnId": "8c4741e6-04cc-f4e9-847f-69f4f960d089",
+                                                    "label": "Package",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "1001daa6-0d23-c3a7-b1e1-0577bc4b097e",
+                                                    "label": "Repositories",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "1e1dcb59-7880-2140-2bd1-b3fa64e8e882",
+                "gridData": {
+                    "x": 0,
+                    "y": 12,
+                    "w": 48,
+                    "h": 12,
+                    "i": "1e1dcb59-7880-2140-2bd1-b3fa64e8e882",
+                    "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Repositories with the most packages",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "8e467420-5549-1b5b-be70-fcc8f78de71f",
+                                        "accessors": [
+                                            "5553090b-a715-2977-ed23-7c26f17978d9"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "3ecd0415-d5b9-0ce6-d922-a83c1e7c26d8",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "position": "right"
+                                },
+                                "valueLabels": "hide"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = MAX(github_dev.dependencies.snapshot.package_count) BY repository = github_dev.dependencies.repository.full_name\n| SORT packages DESC\n| LIMIT 20"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "8e467420-5549-1b5b-be70-fcc8f78de71f": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = MAX(github_dev.dependencies.snapshot.package_count) BY repository = github_dev.dependencies.repository.full_name\n| SORT packages DESC\n| LIMIT 20"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "5553090b-a715-2977-ed23-7c26f17978d9",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "3ecd0415-d5b9-0ce6-d922-a83c1e7c26d8",
+                                                    "label": "repository",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "5553090b-a715-2977-ed23-7c26f17978d9",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "3ecd0415-d5b9-0ce6-d922-a83c1e7c26d8",
+                                                    "label": "repository",
+                                                    "customLabel": false
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 3,
+                    "i": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56",
+                    "sectionId": "2b7bc570-57ce-b563-caed-625942e8f7c9"
+                },
+                "type": "visualization",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "savedVis": {
+                        "type": "markdown",
+                        "id": "",
+                        "title": "",
+                        "description": "",
+                        "params": {
+                            "fontSize": 12,
+                            "openLinksInNewTab": false,
+                            "markdown": "Select a value in the **Package at version (name@version)** control, for example `lodash@4.17.21`, to list the repositories that have that package.\n"
+                        },
+                        "uiState": {},
+                        "data": {
+                            "aggs": [],
+                            "searchSource": {
+                                "query": {
+                                    "query": "",
+                                    "language": "kuery"
+                                },
+                                "filter": []
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "panelIndex": "ca2c4323-29f1-57a7-5128-a75682a6f0b9",
+                "gridData": {
+                    "x": 0,
+                    "y": 3,
+                    "w": 48,
+                    "h": 14,
+                    "i": "ca2c4323-29f1-57a7-5128-a75682a6f0b9",
+                    "sectionId": "2b7bc570-57ce-b563-caed-625942e8f7c9"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Repositories (use the package control)",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "3b415786-2842-c121-5967-e8e3ad5f2bf9",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    },
+                                    {
+                                        "columnId": "2d13f8f6-fab0-95e1-ad46-fde22f345a41",
+                                        "isTransposed": false,
+                                        "isMetric": true
+                                    }
+                                ],
+                                "layerId": "76f5dc8d-45ac-674f-426c-b4d1d8b821d4",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = MAX(github_dev.dependencies.snapshot.package_count), last_collection = MAX(event.created) BY repository = github_dev.dependencies.repository.full_name, url = github_dev.dependencies.repository.html_url\n| SORT repository ASC\n| LIMIT 500"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "76f5dc8d-45ac-674f-426c-b4d1d8b821d4": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = MAX(github_dev.dependencies.snapshot.package_count), last_collection = MAX(event.created) BY repository = github_dev.dependencies.repository.full_name, url = github_dev.dependencies.repository.html_url\n| SORT repository ASC\n| LIMIT 500"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                                    "label": "Repository",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "url",
+                                                    "columnId": "3b415786-2842-c121-5967-e8e3ad5f2bf9",
+                                                    "label": "URL",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_collection",
+                                                    "columnId": "2d13f8f6-fab0-95e1-ad46-fde22f345a41",
+                                                    "label": "Last collection",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repository",
+                                                    "columnId": "fa9d5837-cadd-47a4-0529-0b2ed9b016d0",
+                                                    "label": "Repository",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "url",
+                                                    "columnId": "3b415786-2842-c121-5967-e8e3ad5f2bf9",
+                                                    "label": "URL",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "packages",
+                                                    "columnId": "641b3d00-c0a0-f3d8-f84d-dfb5e3edce79",
+                                                    "label": "Packages",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "last_collection",
+                                                    "columnId": "2d13f8f6-fab0-95e1-ad46-fde22f345a41",
+                                                    "label": "Last collection",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            }
+        ],
+        "sections": [
+            {
+                "title": "Collection overview",
+                "collapsed": false,
+                "gridData": {
+                    "y": 5,
+                    "i": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                }
+            },
+            {
+                "title": "Errors",
+                "collapsed": false,
+                "gridData": {
+                    "y": 6,
+                    "i": "f464e6c3-1918-96f6-7908-97684f221a62"
+                }
+            },
+            {
+                "title": "Packages",
+                "collapsed": false,
+                "gridData": {
+                    "y": 7,
+                    "i": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                }
+            },
+            {
+                "title": "Package search",
+                "collapsed": false,
+                "gridData": {
+                    "y": 8,
+                    "i": "2b7bc570-57ce-b563-caed-625942e8f7c9"
+                }
+            }
+        ],
+        "optionsJSON": {
+            "useMargins": true,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "hidePanelTitles": false
+        },
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "filter": [
+                    {
+                        "$state": {
+                            "store": "appState"
+                        },
+                        "meta": {
+                            "disabled": false,
+                            "negate": false,
+                            "alias": null,
+                            "type": "phrase",
+                            "key": "data_stream.dataset",
+                            "field": "data_stream.dataset",
+                            "params": {
+                                "query": "github_dev.dependencies"
+                            }
+                        },
+                        "query": {
+                            "match_phrase": {
+                                "data_stream.dataset": "github_dev.dependencies"
+                            }
+                        }
+                    }
+                ],
+                "query": {
+                    "query": "",
+                    "language": "kuery"
+                }
+            }
+        },
+        "timeRestore": true,
+        "timeFrom": "now-1d",
+        "timeTo": "now",
+        "version": 1,
+        "controlGroupInput": {
+            "chainingSystem": "HIERARCHICAL",
+            "controlStyle": "oneLine",
+            "ignoreParentSettingsJSON": {
+                "ignoreFilters": false,
+                "ignoreQuery": false,
+                "ignoreTimerange": false,
+                "ignoreValidations": false
+            },
+            "panelsJSON": {
+                "87b39924-3531-4530-3321-46c340558af7": {
+                    "grow": false,
+                    "order": 0,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "87b39924-3531-4530-3321-46c340558af7",
+                        "dataViewId": "logs-github_dev.dependencies-*",
+                        "fieldName": "github_dev.dependencies.repository.full_name",
+                        "title": "Repository",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "9045a9d8-c92b-2989-0e37-0fa204cf2b00": {
+                    "grow": false,
+                    "order": 1,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "9045a9d8-c92b-2989-0e37-0fa204cf2b00",
+                        "dataViewId": "logs-github_dev.dependencies-*",
+                        "fieldName": "package.type",
+                        "title": "Package ecosystem",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "b0124ac3-2c86-e31d-c0a4-ea97c45c88e8": {
+                    "grow": false,
+                    "order": 2,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "b0124ac3-2c86-e31d-c0a4-ea97c45c88e8",
+                        "dataViewId": "logs-github_dev.dependencies-*",
+                        "fieldName": "package.license",
+                        "title": "Package license",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "488ac922-ea79-0602-f7f6-78e33552b2f2": {
+                    "grow": false,
+                    "order": 3,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "488ac922-ea79-0602-f7f6-78e33552b2f2",
+                        "dataViewId": "logs-github_dev.dependencies-*",
+                        "fieldName": "github_dev.dependencies.snapshot.package_name_versions",
+                        "title": "Package at version (name@version)",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                }
+            },
+            "showApplySelections": false
+        }
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2023-10-01T00:00:00Z",
+    "created_by": "admin",
+    "id": "github_dev-dependency-inventory",
+    "managed": false,
+    "references": [
+        {
+            "type": "index-pattern",
+            "id": "logs-github_dev.dependencies-*",
+            "name": "controlGroup_87b39924-3531-4530-3321-46c340558af7:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-github_dev.dependencies-*",
+            "name": "controlGroup_9045a9d8-c92b-2989-0e37-0fa204cf2b00:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-github_dev.dependencies-*",
+            "name": "controlGroup_b0124ac3-2c86-e31d-c0a4-ea97c45c88e8:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-github_dev.dependencies-*",
+            "name": "controlGroup_488ac922-ea79-0602-f7f6-78e33552b2f2:optionsListDataView"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.2.0",
+    "updated_at": "2023-10-01T00:00:00Z",
+    "updated_by": "admin",
+    "version": "1"
+}

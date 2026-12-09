@@ -201,37 +201,94 @@ processors:
       target_field: github_dev.dependencies.sbom
       ignore_missing: true
   - script:
-      tag: script_count_packages_and_build_package_name_versions
+      tag: script_count_packages_and_build_package_fields
       description: >-
-        Counts packages and relationships. Adds one `name@versionInfo` keyword per package
-        (only `name` when the package has no `versionInfo`), without duplicates. A search for
-        one value of this field matches one package, so a name from one package is never
-        combined with a version from another package.
+        One pass over the SBOM packages. Counts packages and relationships. Adds one `name@versionInfo`
+        keyword per package to `snapshot.package_name_versions` (only `name` when the package has no
+        `versionInfo`). A search for one value of this field matches one package, so a name from one
+        package is never combined with a version from another package.
+        Also fills the ECS fields `package.name`, `package.version`, `package.type` (the purl type),
+        and `package.license` (`licenseConcluded`, else `licenseDeclared`). Each one is a list without
+        duplicates and without empty values, and the lists are independent: the position of a name does
+        not match the position of a version. The root entry (the package that the document DESCRIBES,
+        which is the repository itself) is left out of `package.*`, because it is the repository and not a
+        dependency. `package_name_versions` keeps it. The SBOM is stored as received.
       lang: painless
       if: ctx.github_dev?.dependencies?.sbom?.packages instanceof List
       source: |
-        def packages = ctx.github_dev.dependencies.sbom.packages;
+        def sbom = ctx.github_dev.dependencies.sbom;
+        def packages = sbom.packages;
         def snapshot = ctx.github_dev.dependencies.snapshot;
         if (snapshot == null) {
           snapshot = new HashMap();
           ctx.github_dev.dependencies.snapshot = snapshot;
         }
-        Set name_versions = new HashSet();
-        for (def package_entry : packages) {
-          if (package_entry instanceof Map && package_entry.name instanceof String) {
-            def version = package_entry.versionInfo;
-            if (version instanceof String && version.length() > 0) {
-              name_versions.add(package_entry.name + '@' + version);
-            } else {
-              name_versions.add(package_entry.name);
+        Set root_ids = new HashSet();
+        def relationships = sbom.relationships;
+        if (relationships instanceof List) {
+          for (def relationship : relationships) {
+            if (relationship instanceof Map && 'DESCRIBES'.equals(relationship.relationshipType) && relationship.relatedSpdxElement instanceof String) {
+              root_ids.add(relationship.relatedSpdxElement);
             }
+          }
+        }
+        Set name_versions = new LinkedHashSet();
+        Set names = new LinkedHashSet();
+        Set versions = new LinkedHashSet();
+        Set types = new LinkedHashSet();
+        Set licenses = new LinkedHashSet();
+        for (def package_entry : packages) {
+          if (!(package_entry instanceof Map)) {
+            continue;
+          }
+          def name = package_entry.name;
+          def version = package_entry.versionInfo;
+          boolean has_version = version instanceof String && version.length() > 0;
+          if (name instanceof String && name.length() > 0) {
+            name_versions.add(has_version ? name + '@' + version : name);
+          }
+          if (root_ids.contains(package_entry.SPDXID)) {
+            continue;
+          }
+          if (name instanceof String && name.length() > 0) {
+            names.add(name);
+          }
+          if (has_version) {
+            versions.add(version);
+          }
+          def refs = package_entry.externalRefs;
+          if (refs instanceof List) {
+            for (def ref : refs) {
+              if (ref instanceof Map && 'purl'.equals(ref.referenceType) && ref.referenceLocator instanceof String && ref.referenceLocator.startsWith('pkg:')) {
+                String locator = ref.referenceLocator;
+                int slash = locator.indexOf('/');
+                if (slash > 4) {
+                  types.add(locator.substring(4, slash));
+                }
+                break;
+              }
+            }
+          }
+          def license = package_entry.licenseConcluded;
+          if (!(license instanceof String) || license.length() == 0 || 'NOASSERTION'.equals(license)) {
+            license = package_entry.licenseDeclared;
+          }
+          if (license instanceof String && license.length() > 0 && !'NOASSERTION'.equals(license)) {
+            licenses.add(license);
           }
         }
         snapshot.package_count = packages.size();
         snapshot.package_name_versions = new ArrayList(name_versions);
-        def relationships = ctx.github_dev.dependencies.sbom.relationships;
         if (relationships instanceof List) {
           snapshot.relationship_count = relationships.size();
+        }
+        def pkg = new HashMap();
+        if (names.size() > 0) { pkg.name = new ArrayList(names); }
+        if (versions.size() > 0) { pkg.version = new ArrayList(versions); }
+        if (types.size() > 0) { pkg.type = new ArrayList(types); }
+        if (licenses.size() > 0) { pkg.license = new ArrayList(licenses); }
+        if (pkg.size() > 0) {
+          ctx.put('package', pkg);
         }
 
   # Cleanup

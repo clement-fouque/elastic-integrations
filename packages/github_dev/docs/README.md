@@ -63,11 +63,35 @@ FROM logs-github_dev.dependencies-*
 | KEEP github_dev.dependencies.repository.full_name
 ```
 
+### ECS package fields
+
+Each SBOM document also has the ECS fields `package.name`, `package.version`, `package.type` and `package.license`, so that the data works with ECS based searches, dashboards and rules. They are lists with the values of all dependencies of the repository:
+
+* `package.name`: the `name` of each package.
+* `package.version`: the `versionInfo` of each package.
+* `package.type`: the package ecosystem, taken from the purl of the package (`npm`, `golang`, `maven`, `pypi`, `cargo`, `gem`, `nuget`, `composer`, `pub`, `githubactions`, and so on).
+* `package.license`: `licenseConcluded`, or `licenseDeclared` when there is no concluded license. The value `NOASSERTION` is left out.
+
+Every list has no duplicates and no empty values, so a repository with 200 packages of the same ecosystem has one `package.type` value. The root entry of the SBOM (the entry that the document `DESCRIBES`, which is the repository itself) is not a dependency, so it is not in these lists. It stays in `github_dev.dependencies.sbom.packages`. `package.reference` is not set: GitHub does not give a URL for a dependency (`downloadLocation` is `NOASSERTION`), and a purl is not a URL.
+
+The lists are independent of each other. The position of a name in `package.name` does not match the position of its version in `package.version`. **A search for a package name together with a version must use `github_dev.dependencies.snapshot.package_name_versions`, not `package.name` and `package.version`**, otherwise it can match a repository that has the name and the version in different packages. Use `package.name`, `package.type` and `package.license` alone for questions such as "which repositories use a Go module" or "which repositories use a GPL licensed package".
+
 Limits of this search:
 
 * `versionInfo` is what GitHub reports. It can be a range such as `^2.0.0`, or a branch name, and about 1% of the packages have no version. The values are only as exact as the data of GitHub.
 * Versions are text. You cannot search for "lodash below 4.17.21".
 * Packages are not stored as `nested` objects. A `nested` mapping would reject SBOMs with more than 10,000 packages by default, and ES|QL does not support it.
+
+### Dashboard
+
+The package installs the dashboard **[Logs GitHub Dev] Dependency inventory**. Its panels are:
+
+* Collection overview: repositories collected, error documents, packages in all SBOMs, minutes since the last document, and a table of the collection sweeps (collected repositories, error documents and packages per sweep).
+* Errors: error documents by `error.type`, and a table of the repositories with errors, with the HTTP status and the message.
+* Packages: repositories by package ecosystem (`package.type`), repositories by package license, the most used packages, and the repositories with the most packages.
+* Package search: a table of repositories, filtered by the **Package at version (name@version)** control, which uses `github_dev.dependencies.snapshot.package_name_versions`.
+
+The controls filter by repository, package ecosystem, package license and package at a version. Each sweep adds one document per repository, and there is no "latest only" view. The dashboard opens with a time range of one day, which is one sweep with the default interval of 24 hours. With a longer time range, a repository is counted once for each sweep in the range.
 
 ## What do I need to use this integration?
 
@@ -278,6 +302,10 @@ The `dependencies` data stream provides SBOM documents and error documents, as d
 | organization.id | Unique identifier for the organization. | keyword |
 | organization.name | Organization name. | keyword |
 | organization.name.text | Multi-field of `organization.name`. | match_only_text |
+| package.license | License under which the package was released. Use a short name, e.g. the license identifier from SPDX License List where possible (https://spdx.org/licenses/). | keyword |
+| package.name | Package name | keyword |
+| package.type | Type of package. This should contain the package file type, rather than the package manager name. Examples: rpm, dpkg, brew, npm, gem, nupkg, jar. | keyword |
+| package.version | Package version | keyword |
 | tags | List of keywords used to tag each event. | keyword |
 
 
@@ -289,22 +317,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "3171918b-6e2b-4f8e-89a4-daa380c184a6",
-        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
-        "name": "elastic-agent-38388",
+        "ephemeral_id": "48c0f4b9-515b-4459-bba8-14beee972f18",
+        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
+        "name": "elastic-agent-41912",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "23050",
+        "namespace": "61048",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
+        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -313,9 +341,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T13:39:05.934Z",
+        "created": "2026-12-09T16:35:37.484Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T13:39:16Z",
+        "ingested": "2026-12-09T16:35:48Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -440,16 +468,16 @@ An example event for `dependencies` looks as following:
             "snapshot": {
                 "package_count": 4,
                 "package_name_versions": [
+                    "com.github.example-org/repo-alpha@main",
                     "lodash@4.17.21",
                     "express@4.18.2",
-                    "com.github.example-org/repo-alpha@main",
                     "internal-lib"
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T13:39:03.000Z"
+                "requested_at": "2026-12-09T16:35:35.000Z"
             },
-            "sweep_started_at": "2026-12-09T13:39:03.919Z"
+            "sweep_started_at": "2026-12-09T16:35:35.474Z"
         }
     },
     "input": {
@@ -458,6 +486,22 @@ An example event for `dependencies` looks as following:
     "organization": {
         "id": "9001",
         "name": "example-org"
+    },
+    "package": {
+        "license": "MIT",
+        "name": [
+            "lodash",
+            "express",
+            "internal-lib"
+        ],
+        "type": [
+            "npm",
+            "cargo"
+        ],
+        "version": [
+            "4.17.21",
+            "4.18.2"
+        ]
     },
     "tags": [
         "forwarded",

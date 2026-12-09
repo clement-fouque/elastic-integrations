@@ -159,9 +159,9 @@
                     "snapshot": {
                         "package_count": 5,
                         "package_name_versions": [
+                            "com.github.example-org/repo-alpha@main",
                             "lodash@4.17.21",
                             "express@4.18.2",
-                            "com.github.example-org/repo-alpha@main",
                             "internal-lib"
                         ],
                         "relationship_count": 5,
@@ -174,6 +174,24 @@
             "organization": {
                 "id": "9001",
                 "name": "example-org"
+            },
+            "package": {
+                "license": [
+                    "MIT"
+                ],
+                "name": [
+                    "lodash",
+                    "express",
+                    "internal-lib"
+                ],
+                "type": [
+                    "npm",
+                    "cargo"
+                ],
+                "version": [
+                    "4.17.21",
+                    "4.18.2"
+                ]
             },
             "tags": [
                 "forwarded",
@@ -320,10 +338,10 @@
                     "snapshot": {
                         "package_count": 4,
                         "package_name_versions": [
-                            "@example/ui@^2.0.0",
-                            "express@4.17.21",
                             "com.github.example-org/repo-beta@main",
-                            "lodash@3.10.1"
+                            "lodash@3.10.1",
+                            "express@4.17.21",
+                            "@example/ui@^2.0.0"
                         ],
                         "relationship_count": 4,
                         "report_id": "11111111-2222-4333-8444-000000000002",
@@ -335,6 +353,24 @@
             "organization": {
                 "id": "9001",
                 "name": "example-org"
+            },
+            "package": {
+                "license": [
+                    "MIT"
+                ],
+                "name": [
+                    "lodash",
+                    "express",
+                    "@example/ui"
+                ],
+                "type": [
+                    "npm"
+                ],
+                "version": [
+                    "3.10.1",
+                    "4.17.21",
+                    "^2.0.0"
+                ]
             },
             "tags": [
                 "forwarded",
@@ -537,8 +573,8 @@
                     "snapshot": {
                         "package_count": 2,
                         "package_name_versions": [
-                            "left-pad@1.3.0",
-                            "com.github.example-org/repo-personal@main"
+                            "com.github.example-org/repo-personal@main",
+                            "left-pad@1.3.0"
                         ],
                         "relationship_count": 2,
                         "report_id": "11111111-2222-4333-8444-000000002001",
@@ -546,6 +582,20 @@
                     },
                     "sweep_started_at": "2026-12-09T08:59:50.000Z"
                 }
+            },
+            "package": {
+                "license": [
+                    "MIT"
+                ],
+                "name": [
+                    "left-pad"
+                ],
+                "type": [
+                    "npm"
+                ],
+                "version": [
+                    "1.3.0"
+                ]
             },
             "tags": [
                 "forwarded",

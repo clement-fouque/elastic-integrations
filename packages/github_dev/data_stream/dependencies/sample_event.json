@@ -1,22 +1,22 @@
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "3171918b-6e2b-4f8e-89a4-daa380c184a6",
-        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
-        "name": "elastic-agent-38388",
+        "ephemeral_id": "48c0f4b9-515b-4459-bba8-14beee972f18",
+        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
+        "name": "elastic-agent-41912",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "23050",
+        "namespace": "61048",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
+        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -25,9 +25,9 @@
         "category": [
             "package"
         ],
-        "created": "2026-12-09T13:39:05.934Z",
+        "created": "2026-12-09T16:35:37.484Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T13:39:16Z",
+        "ingested": "2026-12-09T16:35:48Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -152,16 +152,16 @@
             "snapshot": {
                 "package_count": 4,
                 "package_name_versions": [
+                    "com.github.example-org/repo-alpha@main",
                     "lodash@4.17.21",
                     "express@4.18.2",
-                    "com.github.example-org/repo-alpha@main",
                     "internal-lib"
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T13:39:03.000Z"
+                "requested_at": "2026-12-09T16:35:35.000Z"
             },
-            "sweep_started_at": "2026-12-09T13:39:03.919Z"
+            "sweep_started_at": "2026-12-09T16:35:35.474Z"
         }
     },
     "input": {
@@ -170,6 +170,22 @@
     "organization": {
         "id": "9001",
         "name": "example-org"
+    },
+    "package": {
+        "license": "MIT",
+        "name": [
+            "lodash",
+            "express",
+            "internal-lib"
+        ],
+        "type": [
+            "npm",
+            "cargo"
+        ],
+        "version": [
+            "4.17.21",
+            "4.18.2"
+        ]
     },
     "tags": [
         "forwarded",

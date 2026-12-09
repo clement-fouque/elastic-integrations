@@ -40,6 +40,11 @@ stdout '^0$'
 exec jq -r '[.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-large") | .github_dev.dependencies.snapshot.package_count] | .[0]' got_docs.json
 stdout '^10052$'
 
+# The ECS package fields of the large SBOM: all packages are npm packages with the MIT license, there are
+# 10,050 synthetic names and lodash, 10,000 synthetic versions and 4.17.21, and the root entry is not in them.
+exec jq -r '.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-large") | .package | [(.type | join(",")), (.license | join(",")), (.name | length | tostring), (.version | length | tostring), ((.name | index("lodash")) != null | tostring), ((.name | index("com.github.example-org/repo-large")) == null | tostring)] | join(" ")' got_docs.json
+stdout '^npm MIT 10051 10001 true true$'
+
 # 4. Run the queries against Elasticsearch. The script gets the connection settings of the stack from elastic-package.
 exec sh search.sh naive_query.json ${DATA_STREAM_NAME}
 cp stdout naive_result.json

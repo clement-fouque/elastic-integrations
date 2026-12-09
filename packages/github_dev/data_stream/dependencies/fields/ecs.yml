@@ -26,5 +26,13 @@
   external: ecs
 - name: organization.name
   external: ecs
+- name: package.license
+  external: ecs
+- name: package.name
+  external: ecs
+- name: package.type
+  external: ecs
+- name: package.version
+  external: ecs
 - name: tags
   external: ecs

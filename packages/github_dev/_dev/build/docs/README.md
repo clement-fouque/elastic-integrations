@@ -62,11 +62,35 @@ FROM logs-github_dev.dependencies-*
 | KEEP github_dev.dependencies.repository.full_name
 ```
 
+### ECS package fields
+
+Each SBOM document also has the ECS fields `package.name`, `package.version`, `package.type` and `package.license`, so that the data works with ECS based searches, dashboards and rules. They are lists with the values of all dependencies of the repository:
+
+* `package.name`: the `name` of each package.
+* `package.version`: the `versionInfo` of each package.
+* `package.type`: the package ecosystem, taken from the purl of the package (`npm`, `golang`, `maven`, `pypi`, `cargo`, `gem`, `nuget`, `composer`, `pub`, `githubactions`, and so on).
+* `package.license`: `licenseConcluded`, or `licenseDeclared` when there is no concluded license. The value `NOASSERTION` is left out.
+
+Every list has no duplicates and no empty values, so a repository with 200 packages of the same ecosystem has one `package.type` value. The root entry of the SBOM (the entry that the document `DESCRIBES`, which is the repository itself) is not a dependency, so it is not in these lists. It stays in `github_dev.dependencies.sbom.packages`. `package.reference` is not set: GitHub does not give a URL for a dependency (`downloadLocation` is `NOASSERTION`), and a purl is not a URL.
+
+The lists are independent of each other. The position of a name in `package.name` does not match the position of its version in `package.version`. **A search for a package name together with a version must use `github_dev.dependencies.snapshot.package_name_versions`, not `package.name` and `package.version`**, otherwise it can match a repository that has the name and the version in different packages. Use `package.name`, `package.type` and `package.license` alone for questions such as "which repositories use a Go module" or "which repositories use a GPL licensed package".
+
 Limits of this search:
 
 * `versionInfo` is what GitHub reports. It can be a range such as `^2.0.0`, or a branch name, and about 1% of the packages have no version. The values are only as exact as the data of GitHub.
 * Versions are text. You cannot search for "lodash below 4.17.21".
 * Packages are not stored as `nested` objects. A `nested` mapping would reject SBOMs with more than 10,000 packages by default, and ES|QL does not support it.
+
+### Dashboard
+
+The package installs the dashboard **[Logs GitHub Dev] Dependency inventory**. Its panels are:
+
+* Collection overview: repositories collected, error documents, packages in all SBOMs, minutes since the last document, and a table of the collection sweeps (collected repositories, error documents and packages per sweep).
+* Errors: error documents by `error.type`, and a table of the repositories with errors, with the HTTP status and the message.
+* Packages: repositories by package ecosystem (`package.type`), repositories by package license, the most used packages, and the repositories with the most packages.
+* Package search: a table of repositories, filtered by the **Package at version (name@version)** control, which uses `github_dev.dependencies.snapshot.package_name_versions`.
+
+The controls filter by repository, package ecosystem, package license and package at a version. Each sweep adds one document per repository, and there is no "latest only" view. The dashboard opens with a time range of one day, which is one sweep with the default interval of 24 hours. With a longer time range, a repository is counted once for each sweep in the range.
 
 ## What do I need to use this integration?
 
