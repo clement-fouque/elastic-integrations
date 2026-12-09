@@ -516,6 +516,11 @@ program: |-
                         (settings.max_array_objects > 0 && counts.array_object_count > settings.max_array_objects) ?
                           // Elasticsearch would reject this document (it goes to the failure store, without a trace in the
                           // data stream). Write an error document with the SBOM metadata and the counts instead.
+                          // The metadata is every key of the SBOM that is not an array, so no array of any kind (packages,
+                          // relationships, annotations, ...) is copied into the error document.
+                          // The check counts the SBOM only. It assumes that nothing else in the final document is an array of
+                          // objects (the agent, ECS and repository fields have none today). There is no headroom: an SBOM at
+                          // exactly the limit is accepted, and the repo-at-limit script test is the canary for this assumption.
                           {
                             "message": plan.error_base.with(
                               {
@@ -530,7 +535,7 @@ program: |-
                                   "relationship_count": counts.relationship_count,
                                   "array_object_count": counts.array_object_count,
                                 },
-                                "sbom": reply.body.drop(["packages", "relationships"]),
+                                "sbom": reply.body.drop(reply.body.map(key, key).filter(key, type(reply.body[key]) == list)),
                               }
                             ).encode_json(),
                           }

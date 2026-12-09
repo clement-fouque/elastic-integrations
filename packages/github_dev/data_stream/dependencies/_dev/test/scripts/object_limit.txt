@@ -8,7 +8,7 @@
 #   repo-over-limit                  20,001 packages (with the root), 20,001 references, 9,999 relationships: 50,001 objects
 #   repo-relationships-over-limit    4 packages, 4 references, 49,993 relationships: 50,001 objects
 #   repo-at-limit                    20,001 packages, 20,001 references, 9,998 relationships: 50,000 objects
-#   repo-extra-array-over-limit      4 packages, 4 references, 2 relationships and 50,000 `annotations` objects: 50,010 objects
+#   repo-extra-array-over-limit      4 packages, 4 references, 2 relationships and 50,001 `annotations` objects: 50,011 objects
 #                                    (an array that is not packages or relationships must be counted too)
 #   repo-last                        a small SBOM that comes after the large ones
 
@@ -52,9 +52,9 @@ stdout '^sbom_too_large true true true 50001 20001 9999 SPDX-2.3 com.github.exam
 exec jq -r '.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-relationships-over-limit") | [.error.type, .github_dev.dependencies.snapshot.package_count, .github_dev.dependencies.snapshot.relationship_count, .github_dev.dependencies.snapshot.array_object_count] | join(" ")' got_docs.json
 stdout '^sbom_too_large 4 49993 50001$'
 
-# An array of objects that is not packages or relationships is counted too (4 + 4 + 2 + 50,000).
-exec jq -r '.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-extra-array-over-limit") | [.error.type, (.error.message | contains("50010 objects in arrays")), .github_dev.dependencies.snapshot.package_count, .github_dev.dependencies.snapshot.array_object_count] | join(" ")' got_docs.json
-stdout '^sbom_too_large true 4 50010$'
+# An array of objects that is not packages or relationships is counted too (4 + 4 + 2 + 50,001). The annotations alone are over the limit, so the error document must not have them.
+exec jq -r '.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-extra-array-over-limit") | [.error.type, (.error.message | contains("50011 objects in arrays")), .github_dev.dependencies.snapshot.package_count, .github_dev.dependencies.snapshot.array_object_count, (.github_dev.dependencies.sbom | has("annotations")), (.github_dev.dependencies.sbom | has("packages")), (.github_dev.dependencies.sbom | has("relationships")), .github_dev.dependencies.sbom.spdxVersion] | join(" ")' got_docs.json
+stdout '^sbom_too_large true 4 50011 false false false SPDX-2.3$'
 
 # No document went to the failure store. The failure store is filled a few seconds after a rejected write,
 # so wait first. The check fails when the result is not the number 0 (for example "null" when the query fails).
