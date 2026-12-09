@@ -184,18 +184,64 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 - Status 403 that is not a rate limit: the token has no permission, or SAML single sign-on is not authorized for the token.
 - `report_timeout` error: a check made after `Pending report timeout` still showed that GitHub had not finished the report. The repository is collected again in the next sweep.
 - Download errors on Elastic Agent older than 9.5.7 or 9.6.0 (`http: read on closed response body`): upgrade Elastic Agent.
-- Documents are missing and the Elastic Agent logs show errors from the Elasticsearch output with status 413: the SBOM is larger than Elasticsearch accepts. See "Performance and scaling".
+- Documents are missing and the Elastic Agent logs show errors from the Elasticsearch output with status 413: the SBOM is larger than Elasticsearch accepts. See "Very large SBOMs".
+- A repository has no document and no error document: its SBOM was most likely rejected by Elasticsearch after the integration collected it, so the integration cannot write an error document for it. Check three places. First, search the Elastic Agent logs for `es_rejected_execution_exception` (indexing pressure) and for status 413 (request too large). Second, query the failure store with `FROM logs-github_dev.dependencies-*::failures` and look for `document_parsing_exception` (object-array limit). Third, make sure the repository is not in `Exclude repositories` and that the sweep finished. See "Very large SBOMs" for the causes and remedies.
 
 ## Performance and scaling
 
 * Output size: one document has about the size of its SBOM. Small repositories give a few KB, a repository with 4,000 packages about 3 MB, and the largest SBOM seen (28,000 packages, 248,000 relationships) about 72 MB. For 5,600 repositories, expect roughly 0.5 to 1.6 GB of JSON per sweep.
-* Large documents: Elasticsearch accepts a request of at most `http.max_content_length` bytes, 100 MB by default. A bulk request with two very large SBOMs, or one SBOM above this size, is rejected by Elasticsearch. The failure is visible in the Elastic Agent output logs and not as a document in the data stream. The integration has no workaround. On self-managed Elasticsearch and Elastic Cloud Hosted, increase the static setting `http.max_content_length` in `elasticsearch.yml` (or in the user settings on Elastic Cloud Hosted). On Elastic Cloud Serverless, Elastic manages node-level settings, so this setting may not be changeable. Contact Elastic support if you reach this limit.
+* Large documents: Elasticsearch limits what it accepts for one document and one request. See "Very large SBOMs" below.
 * Run limit: one run of the input can make at most 100,000 evaluation steps. A step is one API request or one wait. A sweep needs about 3 steps per repository (one to request the report, one or two to check it) plus about 60 steps for listing 6,000 repositories and a few waits for rate limits, so about 18,000 steps for 6,000 repositories. If a sweep still reaches the limit, the run ends, the saved progress is kept, and the rest of the sweep continues at the next interval. Reports that stay pending for a long time use more steps, one per check.
 * Memory: Elastic Agent holds the downloaded report and its decoded form in memory while it handles one repository. The largest report seen was 72 MB.
 * Retention: every sweep stores a new snapshot of every repository. The data stream keeps 30 days of data by default, using an ILM policy on stacks with ILM and a data stream lifecycle on Serverless. Change the retention to match your needs. The `_id` of a document is built from the repository ID and the report namespace, so the same report delivered twice is stored once.
 * GitHub rate limits: the token shares the `core` rate limit (5,000 requests per hour) with other users of the same token. Other GitHub data streams that use the same token reduce the budget.
 
 For more information on architectures that can be used for scaling this integration, check the [Ingest Architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) documentation.
+
+## Very large SBOMs
+
+A few repositories have a very large SBOM. One document has about the size of its SBOM, and the largest SBOM seen has about 28,000 packages and about 72 MB. Elasticsearch has limits that such a document can reach. The numbers below were observed on an Elastic Cloud Serverless project with Elastic Agent 9.6.0 and are not guarantees.
+
+### The two limits
+
+* Indexing pressure: Elasticsearch limits the memory used by the indexing requests that are running. A document needs about 4.8 times its size in memory. A document of about 72 MB was rejected even when it was the only document in the request, with `es_rejected_execution_exception` ("rejected execution of primary operation ... max_primary_bytes=322122547"). On Serverless, the limit grows with the project (161 MB on a first run and 322 MB later) and you cannot change it. Elastic Agent does not retry the request. The rejection appears only in the Elastic Agent log. There is no document and no error document.
+* Object-array limit: the setting `index.mapping.array_objects.limit` (default 50,000) caps the number of objects in all arrays of one document. The packages, their `externalRefs` and the relationships count together. A repository with about 12,900 packages (about 9.7 MB) went over it. Elasticsearch sends such a document to the data stream failure store, `logs-github_dev.dependencies-<namespace>::failures`, with `document_parsing_exception` ("The total number of objects across all arrays in the document has exceeded the allowed limit of [50000]"). There is no error document and no Elastic Agent log line. You see it only in the failure store. On Serverless you cannot change this setting.
+
+### Documents lost together with a large one
+
+With the default output settings, Elastic Agent sends many documents in one bulk request. Elasticsearch rejected the whole bulk request that contained the 72 MB document, so 10 small repositories in the same request were lost too. They also have no document and no error document, only Elastic Agent log lines.
+
+To avoid this, use a dedicated Elasticsearch output that sends one document per request:
+
+1. In Kibana, go to **Fleet** > **Settings** > **Outputs** and select **Add output**.
+2. Select the type **Elasticsearch** and enter the same host as your current output.
+3. Set the performance preset to **Custom** and enter this in **Advanced YAML configuration**:
+
+   ```yaml
+   bulk_max_size: 1
+   queue.mem.events: 32
+   queue.mem.flush.min_events: 1
+   queue.mem.flush.timeout: 1s
+   ```
+
+   `queue.mem.events` must be at least 32. A lower value makes the Elastic Agent component fail.
+4. In the agent policy of this integration, select the new output as **Output for integrations**.
+
+Changing the output restarts all inputs of the policy and starts a new collection, so you get a second set of documents for the same day. On Serverless, the default (preconfigured) output allows only a change of its preset and YAML, so a new output is the clean way. With this output, a sweep of about 1,000 repositories took about 35 minutes in our measurement, with no throttling.
+
+The output does not help with the large document itself. It is still rejected, but it no longer takes other repositories with it.
+
+### Find the repositories that are missing
+
+* In the dashboard, or with `COUNT_DISTINCT(github_dev.dependencies.repository.id)` in ES|QL, count the repositories with a document and compare the count and the names with the list of repositories you expect.
+* Search the Elastic Agent logs for `es_rejected_execution_exception`.
+* Query the failure store: `FROM logs-github_dev.dependencies-*::failures`.
+
+### Remedies
+
+* Add the repositories that cannot be indexed to `Exclude repositories`, so the integration does not collect them.
+* Or collect them with a separate agent policy and output that has more room, for example on a self-managed deployment.
+* On self-managed Elasticsearch and Elastic Cloud Hosted, you can raise the limits. Raise `index.mapping.array_objects.limit` with the index settings of the `logs-github_dev.dependencies@custom` component template (this was not tested). Indexing pressure is set with `indexing_pressure.memory.limit`. Also, a request must be at most `http.max_content_length` bytes (100 MB by default, a static setting in `elasticsearch.yml`, or in the user settings on Elastic Cloud Hosted). A bulk request with two very large SBOMs, or one SBOM above this size, is rejected with status 413. This setting may not be changeable on Serverless.
 
 ## Reference
 
