@@ -43,6 +43,7 @@ state:
   report_timeout: {{report_timeout}}
   max_pending_reports: {{max_pending_reports}}
   max_retries: {{max_retries}}
+  include_archived: {{include_archived}}
   batch_size: {{batch_size}}
   max_array_objects: {{max_array_objects}}
 redact:
@@ -85,6 +86,7 @@ program: |-
     "report_timeout_seconds": int(duration(state.report_timeout).getSeconds()),
     "max_pending_reports": int(state.max_pending_reports),
     "max_retries": int(state.max_retries),
+    "include_archived": state.?include_archived.orValue(false),
     "page_size": int(state.batch_size),
     "max_array_objects": int(state.max_array_objects),
     "has_queue": state.?queue.orValue(null) != null,
@@ -391,7 +393,33 @@ program: |-
                       "pushed_at": item.?pushed_at.orValue(""),
                     }
                   ).as(fetched,
-                    (plan.action == "get_repository") ?
+                    (plan.action == "get_repository" && fetched[0].archived && !settings.include_archived) ?
+                      // The repository is archived and Include archived repositories is off. The report is not requested.
+                      // The repository was named in Repositories, so a missing document would be a silent failure:
+                      // write one error document and go on with the next repository.
+                      state.with(
+                        {
+                          "queue": tail(settings.queue, 1),
+                          "attempts": 0,
+                          "resume_after": reply.pause_until,
+                          "events": [
+                            {
+                              "message": plan.error_base.with(
+                                {
+                                  "repository": fetched[0],
+                                  "error": {
+                                    "stage": "repository_archived",
+                                    "message": "The repository is archived, so it was skipped. Turn on Include archived repositories to collect it, or remove it from Repositories.",
+                                  },
+                                }
+                              ).encode_json(),
+                            },
+                          ],
+                          "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count + 1}, "pending": settings.pending},
+                          "want_more": true,
+                        }
+                      )
+                    : (plan.action == "get_repository") ?
                       // The repository is now known in full. The next step requests its report.
                       state.with(
                         {
@@ -433,14 +461,18 @@ program: |-
                         repository.full_name.to_lower() in settings.include_names
                       ) && !(
                         repository.name.to_lower() in settings.exclude_names || repository.full_name.to_lower() in settings.exclude_names
+                      ) && (
+                        // Archived repositories are skipped unless Include archived repositories is on:
+                        // no request and no document, as for an excluded repository.
+                        settings.include_archived || !repository.archived
                       )
                     ).as(selected,
                     (size(selected) == 0) ?
                       // Nothing is selected. Report it once instead of finishing without a trace.
                       state.with(
                         {
-                          "fatal": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them.",
-                          "fatal_doc": plan.error_base.with({"error": {"stage": plan.stage, "message": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them."}}).encode_json(),
+                          "fatal": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them, or all of them are archived (see Include archived repositories).",
+                          "fatal_doc": plan.error_base.with({"error": {"stage": plan.stage, "message": "No repository was selected in organization " + settings.owner + ". The organization may have no repository that the token can access, or the include and exclude lists match none of them, or all of them are archived (see Include archived repositories)."}}).encode_json(),
                           "events": [{"retry": true}],
                           "want_more": true,
                         }

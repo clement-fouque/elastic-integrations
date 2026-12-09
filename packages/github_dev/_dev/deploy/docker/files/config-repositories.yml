@@ -197,3 +197,43 @@ rules:
             - '{{ (now "1h").Unix }}'
         body: |-
           {"message":"Not Found","documentation_url":"https://docs.github.com/rest/repos/repos#get-a-repository","status":"404"}
+  - path: /repos/example-org/repo-archived
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - 'application/json; charset=utf-8'
+          X-Ratelimit-Limit:
+            - '5000'
+          X-Ratelimit-Remaining:
+            - '4990'
+          X-Ratelimit-Resource:
+            - 'core'
+          X-Ratelimit-Reset:
+            - '{{ (now "1h").Unix }}'
+        body: |-
+          {"id":1009,"node_id":"R_kgDOEXAMPLE1009","name":"repo-archived","full_name":"example-org/repo-archived","private":true,"owner":{"login":"example-org","id":9001,"type":"Organization"},"html_url":"https://github.example.com/example-org/repo-archived","fork":false,"archived":true,"disabled":false,"visibility":"private","default_branch":"main","pushed_at":"2026-12-01T10:00:00Z"}
+  - path: /repos/example-org/repo-archived/dependency-graph/sbom/generate-report
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 201
+        headers:
+          Content-Type:
+            - 'application/json; charset=utf-8'
+          X-Ratelimit-Limit:
+            - '5000'
+          X-Ratelimit-Remaining:
+            - '99'
+          X-Ratelimit-Resource:
+            - 'dependency_sbom'
+          X-Ratelimit-Reset:
+            - '{{ (now "1h").Unix }}'
+        body: |-
+          {"sbom_url":"https://api.github.com/repos/example-org/repo-archived/dependency-graph/sbom/fetch-report/11111111-2222-4333-8444-000000001009"}

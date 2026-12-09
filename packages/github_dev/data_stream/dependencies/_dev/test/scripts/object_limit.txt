@@ -60,7 +60,8 @@ stdout '^sbom_too_large true 4 50011 false false false SPDX-2.3$'
 # so wait first. The check fails when the result is not the number 0 (for example "null" when the query fails).
 exec sh failure_store.sh ${DATA_STREAM_NAME}
 cp stdout failures.json
-exec jq -r '.values[0][0] | if type == "number" then tostring else "not a number" end' failures.json
+# A data stream that never had a rejected write has no failure store index yet, and ES|QL answers "Unknown index [...::failures]". That is 0 failures too.
+exec jq -r 'if ((.error.reason // "") | test("^Unknown index \\[.*::failures\\]")) then "0" else (.values[0][0] | if type == "number" then tostring else "not a number" end) end' failures.json
 stdout '^0$'
 
 remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}

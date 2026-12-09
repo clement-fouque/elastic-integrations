@@ -28,7 +28,7 @@ streams:
         type: text
         title: Organization
         description: >-
-          Organization login, for example `example-org`. The integration collects every repository that the organization owns and the token can access, including archived repositories and forks owned by the organization. Forks owned by other accounts are not collected. Set either `Organization` or `Repositories`, not both.
+          Organization login, for example `example-org`. The integration collects every repository that the organization owns and the token can access, including forks owned by the organization. Archived repositories are skipped unless `Include archived repositories` is on. Forks owned by other accounts are not collected. Set either `Organization` or `Repositories`, not both.
         multi: false
         required: false
         show_user: true
@@ -56,6 +56,15 @@ streams:
         multi: true
         required: false
         show_user: true
+      - name: include_archived
+        type: bool
+        title: Include archived repositories
+        description: >-
+          Archived repositories are skipped by default. GitHub often has no dependency graph for an archived repository (404), so turning this on collects their inventories but also produces more error documents. With `Organization`, a skipped repository gets no document. With `Repositories`, a skipped repository gets one error document (`repository_archived`).
+        multi: false
+        required: false
+        show_user: false
+        default: false
       - name: interval
         type: text
         title: Interval
