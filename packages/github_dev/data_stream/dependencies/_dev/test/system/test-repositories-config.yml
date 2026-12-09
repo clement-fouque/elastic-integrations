@@ -1,0 +1,17 @@
+wait_for_data_timeout: 1m
+input: cel
+service: github-dependencies-repositories
+vars: ~
+data_stream:
+  vars:
+    api_url: http://{{Hostname}}:{{Port}}
+    access_token: test-token
+    repositories:
+      - example-org/repo-alpha
+      - example-org/repo-missing
+      - example-org/repo-root-only
+    interval: 24h
+    report_check_interval: 2s
+# Documents: 2 SBOMs (alpha, root-only) and 1 error (repo-missing does not exist).
+assert:
+  hit_count: 3

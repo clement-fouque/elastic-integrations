@@ -1,0 +1,187 @@
+{{- generatedHeader }}
+# GitHub (development) Integration for Elastic
+
+## Overview
+
+The GitHub (development) integration collects the software dependency inventory of GitHub repositories. For every selected repository it asks GitHub for a Software Bill of Materials (SBOM) in SPDX 2.3 format and stores it as one document in Elasticsearch.
+
+This package is a temporary development package. The `dependencies` data stream is planned to move into the GitHub integration as `github.dependencies`. Until then, the field names start with `github_dev.dependencies`.
+
+### Compatibility
+
+* GitHub.com (`https://api.github.com`) is the only tested target.
+* GitHub Enterprise Server is not supported. No published version of it has the asynchronous SBOM endpoints that this integration needs.
+* GitHub Enterprise Cloud with data residency (`ghe.com`) was not tested. The API URL can be changed, but support is not claimed.
+* Elastic Agent 9.5.7 or later on the 9.5 line, or 9.6.0 or later. Earlier versions of Elastic Agent cannot download the SBOM report, because they fail when they follow the redirect to the download location.
+
+### How it works
+
+The integration uses only the asynchronous SBOM report flow of the GitHub REST API:
+
+1. It lists the repositories to collect: all repositories of an organization, or the repositories you name.
+2. For each repository it asks GitHub to generate an SBOM report.
+3. It checks the report every `Report check interval` (10 seconds by default) until GitHub says it is ready. Reports are usually ready within 10 seconds.
+4. It downloads the report from the temporary download location that GitHub gives. The access token is not sent to that location.
+5. It writes one document with the SBOM as received, plus the repository details and the report details.
+
+A full collection of all selected repositories is called a sweep. A new sweep starts every `Interval` (24 hours by default). Sweeps never overlap: if a sweep takes longer than the interval, the next sweep starts after it ends. The integration does not skip repositories that did not change. Every sweep stores a new snapshot of every selected repository.
+
+The integration saves its progress, so that a restart continues the sweep and the reports that were requested but not yet downloaded. The saved progress is small: the number of repositories already handled and the list of pending reports. If the set of repositories changes between a restart and the resumed sweep, a repository can be collected twice or be skipped until the next sweep.
+
+When GitHub says that a rate limit is used up, the integration waits for the time that GitHub gives in the response headers. It does not use fixed limits.
+
+## What data does this integration collect?
+
+The `dependencies` data stream has two kinds of documents:
+
+* SBOM documents (`event.kind: asset`, `event.outcome: success`): one document per repository and sweep. The document holds the SBOM as received in `github_dev.dependencies.sbom`, details of the repository in `github_dev.dependencies.repository`, and details of the report in `github_dev.dependencies.snapshot`. A repository without dependencies still produces a document that holds only the entry for the repository itself.
+* Error documents (`event.kind: event`, `event.outcome: failure`): one document for each repository or report that could not be collected. `error.type` tells in which step the failure happened (`discover_repositories`, `get_repository`, `generate_report`, `fetch_report`, `report_timeout` or `configuration`). `error.message` explains the failure. A failure is never written as an empty SBOM.
+
+### Supported use cases
+
+* Find which repositories contain a package at a version, for example during a supply chain incident.
+* Keep an inventory of the dependencies and licenses of all repositories of an organization.
+* Check that SBOM generation works for every repository: a repository with no document, or with an error document, was not collected.
+
+### Search for a package at a version
+
+Each SBOM document stores all packages of one repository as an array of objects. Elasticsearch flattens such an array. A search for the package name in `github_dev.dependencies.sbom.packages.name` together with the version in `github_dev.dependencies.sbom.packages.versionInfo` can therefore match a repository that has the name in one package and the version in another package.
+
+To avoid this, every document has the field `github_dev.dependencies.snapshot.package_name_versions`. It has one keyword value per package, built as `name@versionInfo`, for example `lodash@4.17.21`. When a package has no `versionInfo`, the value is only the package name. A search for one value always matches one package.
+
+KQL:
+
+```
+github_dev.dependencies.snapshot.package_name_versions: "lodash@4.17.21"
+```
+
+ES|QL:
+
+```
+FROM logs-github_dev.dependencies-*
+| WHERE MV_CONTAINS(github_dev.dependencies.snapshot.package_name_versions, "lodash@4.17.21")
+| KEEP github_dev.dependencies.repository.full_name
+```
+
+Limits of this search:
+
+* `versionInfo` is what GitHub reports. It can be a range such as `^2.0.0`, or a branch name, and about 1% of the packages have no version. The values are only as exact as the data of GitHub.
+* Versions are text. You cannot search for "lodash below 4.17.21".
+* Packages are not stored as `nested` objects. A `nested` mapping would reject SBOMs with more than 10,000 packages by default, and ES|QL does not support it.
+
+## What do I need to use this integration?
+
+* A GitHub personal access token:
+  * Fine-grained token (preferred): resource owner is the organization, access to all repositories, and the repository permissions **Contents: read** and **Metadata: read**. If the organization requires approval of fine-grained tokens, an owner must approve it. One fine-grained token covers one organization.
+  * Classic token: scope `repo`. This also gives write access, because GitHub has no read-only scope for private repositories. If the organization uses SAML single sign-on, authorize the token for the organization. Without that, GitHub answers 404 or 403, and organization listings can silently miss repositories.
+  * GitHub App installation tokens expire after one hour and are not supported.
+* The dependency graph must be enabled on the repositories. It is off by default, also for public repositories. Organization owners can enable it for many repositories with a security configuration. It does not need a GitHub Advanced Security license. Repositories without it cannot produce an SBOM.
+* Network access from Elastic Agent to `api.github.com:443` and to the SBOM download host. At the time of writing this is `dgpproduction.blob.core.windows.net:443`. GitHub does not document it, so `*.blob.core.windows.net:443` is the safer entry. Proxy and TLS settings of the integration apply to both hosts.
+
+## How do I deploy this integration?
+
+This integration supports both Elastic Managed and Agent-based installations.
+
+### Elastic Managed enabled integration
+
+Elastic Managed integrations are only supported on Elastic Cloud Serverless and Elastic Cloud Hosted deployments. An Elastic Managed integration lets you ingest data from a cloud source while avoiding the orchestration, management, and maintenance associated with standard ingest infrastructure. Elastic runs the collector for you, so you can focus on your data instead of the infrastructure that collects it.
+
+For more information, refer to [Elastic Managed integrations](https://www.elastic.co/docs/manage-data/ingest/managed-integrations/managed-integrations) and the [Elastic Managed integrations FAQ](https://www.elastic.co/docs/manage-data/ingest/managed-integrations/managed-integrations-faq).
+
+### Agent-based installation
+
+Elastic Agent must be installed. For more details, check the Elastic Agent [installation instructions](docs-content://reference/fleet/install-elastic-agents.md). You can install only one Elastic Agent per host.
+
+### Set up steps in GitHub
+
+1. Enable the dependency graph on the repositories to collect.
+2. Create the access token described above.
+
+#### Vendor resources
+
+- [REST API endpoints for software bill of materials (SBOM)](https://docs.github.com/en/rest/dependency-graph/sboms)
+- [About the dependency graph](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependency-graph)
+- [Permissions required for fine-grained personal access tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
+
+### Set up steps in Kibana
+
+1. In Kibana, go to **Management > Integrations** and add the **GitHub (development)** integration.
+2. Enter the **Access token**.
+3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, the integration writes an error document and stops.
+   * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. A repository in both lists is excluded.
+   * **Repositories**: a list of `owner/repository` names.
+4. Optionally change the other settings:
+
+| Setting | Default | Meaning |
+|---|---|---|
+| Interval | `24h` | Time between two sweeps. |
+| Report check interval | `10s` | Time between two checks of a report that is not ready. Each check uses one request from the GitHub rate limit. |
+| Pending report timeout | `30m` | After this time a report that is not ready is dropped and an error document is written. |
+| Maximum pending reports | `50` | Reports that are requested and not yet downloaded. No more reports are requested until some are downloaded. |
+| Maximum tries per request | `3` | Tries for one repository or report before an error document is written. Rate limit pauses are not counted. |
+| Page size | `100` | Repositories per page when an organization is listed. |
+| HTTP client timeout | `60s` | Timeout of one request. |
+| Enable request tracing | off | Debug only. On Elastic Agent 9.5.7 and 9.6.0 the trace contains the signed download URL, which is valid for 5 minutes. |
+
+### Validation
+
+After the first sweep, open Discover and select the `logs-github_dev.dependencies-*` data view. You should see one SBOM document for each selected repository. Filter on `event.outcome: failure` to see the repositories that could not be collected.
+
+## Troubleshooting
+
+- No data after the integration was added: a sweep of many repositories takes time. GitHub allows about 100 report requests per minute, and every report needs at least one more request from a budget of 5,000 per hour. A sweep of 6,000 repositories takes more than an hour.
+- `generate_report` error with status 404: GitHub answers 404 when the repository does not exist, when the token has no access to it, when the repository was renamed, or when the dependency graph is disabled for it. The integration does not make an extra request to tell these apart. Archived repositories and forks often return 404.
+- `fetch_report` error with status 404: the report does not exist or has expired.
+- Status 401 (`Bad credentials`): the token is invalid, revoked or expired. The integration writes one error document, and the input goes into a degraded state. It does not try the other repositories with a bad token.
+- Status 403 that is not a rate limit: the token has no permission, or SAML single sign-on is not authorized for the token.
+- `report_timeout` error: GitHub did not finish the report within `Pending report timeout`. The repository is collected again in the next sweep.
+- Download errors on Elastic Agent older than 9.5.7 or 9.6.0 (`http: read on closed response body`): upgrade Elastic Agent.
+- Documents are missing and the Elastic Agent logs show errors from the Elasticsearch output with status 413: the SBOM is larger than Elasticsearch accepts. See "Performance and scaling".
+
+## Performance and scaling
+
+* Output size: one document has about the size of its SBOM. Small repositories give a few KB, a repository with 4,000 packages about 3 MB, and the largest SBOM seen (28,000 packages, 248,000 relationships) about 72 MB. For 5,600 repositories, expect roughly 0.5 to 1.6 GB of JSON per sweep.
+* Large documents: Elasticsearch accepts a request of at most `http.max_content_length` bytes, 100 MB by default. A bulk request with two very large SBOMs, or one SBOM above this size, is rejected by Elasticsearch. The failure is visible in the Elastic Agent output logs and not as a document in the data stream. The integration has no workaround. On self-managed Elasticsearch and Elastic Cloud Hosted, increase the static setting `http.max_content_length` in `elasticsearch.yml` (or in the user settings on Elastic Cloud Hosted). On Elastic Cloud Serverless, Elastic manages node-level settings, so you cannot change it. Contact Elastic support if you reach this limit.
+* Memory: Elastic Agent holds the downloaded report and its decoded form in memory while it handles one repository. The largest report seen was 72 MB.
+* Retention: every sweep stores a new snapshot of every repository. The data stream keeps 30 days of data by default, using an ILM policy on stacks with ILM and a data stream lifecycle on Serverless. Change the retention to match your needs. The `_id` of a document is built from the repository ID and the report namespace, so the same report delivered twice is stored once.
+* GitHub rate limits: the token shares the `core` rate limit (5,000 requests per hour) with other users of the same token. Other GitHub data streams that use the same token reduce the budget.
+
+For more information on architectures that can be used for scaling this integration, check the [Ingest Architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) documentation.
+
+## Reference
+
+### Inputs used
+
+{{ inputDocs }}
+
+### API usage
+
+These APIs are used with this integration:
+
+* `GET /orgs/{org}/repos`: lists the repositories of an organization (organization mode).
+* `GET /repos/{owner}/{repo}`: reads a repository (repository list mode).
+* `GET /repos/{owner}/{repo}/dependency-graph/sbom/generate-report`: asks for an SBOM report.
+* `GET /repos/{owner}/{repo}/dependency-graph/sbom/fetch-report/{sbom_uuid}`: checks the report. When it is ready GitHub redirects to a temporary download location.
+
+The synchronous endpoint `GET /repos/{owner}/{repo}/dependency-graph/sbom` is deprecated by GitHub and is never used.
+
+### Vendor documentation links
+
+- [REST API endpoints for software bill of materials (SBOM)](https://docs.github.com/en/rest/dependency-graph/sboms)
+- [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
+
+### Data streams
+
+#### dependencies
+
+The `dependencies` data stream provides SBOM documents and error documents, as described above. In the sample event below, Elasticsearch lists the values of an array of objects per field. The documents keep the array of objects as received.
+
+##### dependencies fields
+
+{{ fields "dependencies" }}
+
+##### dependencies sample event
+
+{{ event "dependencies" }}
+
+{{ ilm }}

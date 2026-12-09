@@ -1,0 +1,6 @@
+# newer versions go on top
+- version: "0.1.0"
+  changes:
+    - description: Add the dependencies data stream. It collects one SPDX SBOM per GitHub repository from the GitHub dependency graph.
+      type: enhancement
+      link: https://github.com/elastic/integrations/pull/99999 # FIXME Replace with the real PR link

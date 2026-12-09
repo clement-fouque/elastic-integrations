@@ -1,0 +1,26 @@
+wait_for_data_timeout: 1m
+input: cel
+service: github-dependencies-organization
+vars: ~
+data_stream:
+  vars:
+    api_url: http://{{Hostname}}:{{Port}}
+    access_token: test-token
+    owner: example-org
+    include_repositories:
+      - repo-alpha
+      - repo-beta
+      - repo-excluded
+      - repo-expired
+      - repo-large
+      - repo-no-graph
+      - repo-root-only
+    exclude_repositories:
+      - repo-excluded
+    interval: 24h
+    report_check_interval: 2s
+    batch_size: 3
+# Documents: 4 SBOMs (alpha, beta, large, root-only) and 2 errors (no-graph, expired).
+# repo-not-included is not in the include list and repo-excluded is in the exclude list.
+assert:
+  hit_count: 6

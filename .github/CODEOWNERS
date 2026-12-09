@@ -324,6 +324,7 @@
 /packages/gdacs @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/gigamon @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/github @elastic/security-service-integrations @elastic/sit-crest-contractors
+/packages/github_dev @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/gitlab @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/goflow2 @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/golang @elastic/obs-signals-integrations-team

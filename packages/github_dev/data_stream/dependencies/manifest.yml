@@ -1,0 +1,145 @@
+title: GitHub Repository Dependencies (SBOM)
+type: logs
+ilm_policy: logs-github_dev.dependencies-default_policy
+streams:
+  - input: cel
+    title: GitHub Repository Dependencies (SBOM)
+    description: Collect one SPDX SBOM per GitHub repository from the GitHub dependency graph.
+    template_path: cel.yml.hbs
+    vars:
+      - name: api_url
+        type: text
+        title: GitHub API URL
+        description: Base URL of the GitHub REST API. Only GitHub.com (`https://api.github.com`) is tested. GitHub Enterprise Server is not supported, because it does not have the asynchronous SBOM endpoints.
+        multi: false
+        required: true
+        show_user: true
+        default: https://api.github.com
+      - name: access_token
+        type: password
+        title: Access token
+        description: >-
+          GitHub personal access token. A fine-grained token needs the organization as resource owner, access to all repositories, and the repository permissions **Contents: read** and **Metadata: read**. A classic token needs the `repo` scope, and must be authorized for SAML single sign-on if the organization requires it. GitHub App installation tokens expire after one hour and are not supported.
+        multi: false
+        required: true
+        show_user: true
+        secret: true
+      - name: owner
+        type: text
+        title: Organization
+        description: >-
+          Organization login, for example `example-org`. The integration collects every repository that the organization owns and the token can access, including archived repositories and forks owned by the organization. Forks owned by other accounts are not collected. Set either `Organization` or `Repositories`, not both.
+        multi: false
+        required: false
+        show_user: true
+      - name: repositories
+        type: text
+        title: Repositories
+        description: >-
+          List of repositories to collect, each as `owner/repository`, for example `example-org/example-repo`. Set either `Organization` or `Repositories`, not both.
+        multi: true
+        required: false
+        show_user: true
+      - name: include_repositories
+        type: text
+        title: Include repositories
+        description: >-
+          Only with `Organization`. Repository names to collect, for example `example-repo`. Names must match exactly. When this list is empty, all repositories are collected.
+        multi: true
+        required: false
+        show_user: true
+      - name: exclude_repositories
+        type: text
+        title: Exclude repositories
+        description: >-
+          Only with `Organization`. Repository names to skip, for example `example-repo`. Names must match exactly. A repository in both lists is skipped.
+        multi: true
+        required: false
+        show_user: true
+      - name: interval
+        type: text
+        title: Interval
+        description: Time between two full collections of all selected repositories. A collection can take longer than the interval. A new collection never starts before the previous one has ended. Supported units are h, m and s.
+        multi: false
+        required: true
+        show_user: true
+        default: 24h
+      - name: report_check_interval
+        type: text
+        title: Report check interval
+        description: >-
+          Time between two checks of an SBOM report that GitHub is still generating. Every check uses one request from the GitHub rate limit, so values below 5s waste requests. Supported units are h, m and s.
+        multi: false
+        required: true
+        show_user: true
+        default: 10s
+      - name: report_timeout
+        type: text
+        title: Pending report timeout
+        description: >-
+          How long to wait for one SBOM report before an error document is written and the report is dropped. GitHub reports are usually ready within 10 seconds.
+        multi: false
+        required: true
+        show_user: false
+        default: 30m
+      - name: max_pending_reports
+        type: integer
+        title: Maximum pending reports
+        description: >-
+          Maximum number of reports that are requested and not yet downloaded. The integration does not request more reports until some are downloaded.
+        multi: false
+        required: true
+        show_user: false
+        default: 50
+      - name: max_retries
+        type: integer
+        title: Maximum tries per request
+        description: >-
+          How many times a failed request is tried for one repository or one report before an error document is written and the integration goes on. Rate limit pauses are not counted.
+        multi: false
+        required: true
+        show_user: false
+        default: 3
+      - name: batch_size
+        type: integer
+        title: Page size
+        description: Number of repositories per page when the organization is listed. GitHub accepts at most 100.
+        multi: false
+        required: true
+        show_user: false
+        default: 100
+      - name: http_client_timeout
+        type: text
+        title: HTTP Client Timeout
+        description: >-
+          Duration before declaring that the HTTP client connection has timed out. Valid time units are ns, us, ms, s, m, h. The largest observed SBOM (about 72 MB) downloaded in 8 seconds.
+        multi: false
+        required: false
+        show_user: false
+        default: 60s
+      - name: enable_request_tracer
+        type: bool
+        title: Enable request tracing
+        description: >-
+          The request tracer logs requests and responses to the agent's local file-system for debugging configurations. Enabling this request tracing compromises security and should only be used for debugging. On Elastic Agent 9.5.7 and 9.6.0 the trace contains the signed SBOM download URL, which stays valid for 5 minutes. See [documentation](https://www.elastic.co/guide/en/beats/filebeat/current/filebeat-input-cel.html#_resource_tracer_filename) for details.
+        multi: false
+        required: false
+        show_user: false
+        default: false
+      - name: tags
+        type: text
+        title: Tags
+        multi: true
+        required: true
+        show_user: false
+        default:
+          - forwarded
+          - github-dependencies
+      - name: processors
+        type: yaml
+        title: Processors
+        multi: false
+        required: false
+        show_user: false
+        description: >-
+          Processors are used to reduce the number of fields in the exported event or to enhance the event with metadata. This executes in the agent before the logs are parsed. See [Processors](https://www.elastic.co/guide/en/fleet/current/elastic-agent-processor-configuration.html) for details.
