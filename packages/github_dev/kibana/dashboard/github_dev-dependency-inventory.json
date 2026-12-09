@@ -45,13 +45,13 @@
                 }
             },
             {
-                "panelIndex": "71565d8a-6f7b-78b1-9fa6-313cbf1805f3",
+                "panelIndex": "0e59c3ee-bbe2-5f87-24df-ca28d44bec86",
                 "gridData": {
                     "x": 0,
                     "y": 0,
-                    "w": 12,
+                    "w": 8,
                     "h": 5,
-                    "i": "71565d8a-6f7b-78b1-9fa6-313cbf1805f3",
+                    "i": "0e59c3ee-bbe2-5f87-24df-ca28d44bec86",
                     "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
                 },
                 "type": "lens",
@@ -69,28 +69,28 @@
                         "references": [],
                         "state": {
                             "visualization": {
-                                "layerId": "f3528cb0-6b24-345b-8cc7-deba4dd8de7c",
+                                "layerId": "a2d97645-e471-a63a-49c9-1ce535966c32",
                                 "layerType": "data",
-                                "metricAccessor": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
+                                "metricAccessor": "65674472-a6ff-6045-5e18-b1886fcb0931",
                                 "showBar": false,
                                 "applyColorTo": "background"
                             },
                             "query": {
-                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT(*)"
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id)"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "f3528cb0-6b24-345b-8cc7-deba4dd8de7c": {
+                                        "a2d97645-e471-a63a-49c9-1ce535966c32": {
                                             "query": {
-                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT(*)"
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id)"
                                             },
                                             "columns": [
                                                 {
                                                     "fieldName": "repositories",
-                                                    "columnId": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
-                                                    "label": "Repositories collected",
+                                                    "columnId": "65674472-a6ff-6045-5e18-b1886fcb0931",
+                                                    "label": "Repositories collected (distinct)",
                                                     "customLabel": true,
                                                     "meta": {
                                                         "type": "number",
@@ -110,8 +110,8 @@
                                             "allColumns": [
                                                 {
                                                     "fieldName": "repositories",
-                                                    "columnId": "f7cc1a45-5c95-8ed1-c738-0e96b9ab55bb",
-                                                    "label": "Repositories collected",
+                                                    "columnId": "65674472-a6ff-6045-5e18-b1886fcb0931",
+                                                    "label": "Repositories collected (distinct)",
                                                     "customLabel": true,
                                                     "meta": {
                                                         "type": "number",
@@ -148,13 +148,13 @@
                 }
             },
             {
-                "panelIndex": "d69bf6a0-6bc4-4988-3e5b-3668f40e4dd7",
+                "panelIndex": "5ab6978a-3e6e-d95b-d66e-e6dd1c96b178",
                 "gridData": {
-                    "x": 12,
+                    "x": 8,
                     "y": 0,
-                    "w": 12,
+                    "w": 8,
                     "h": 5,
-                    "i": "d69bf6a0-6bc4-4988-3e5b-3668f40e4dd7",
+                    "i": "5ab6978a-3e6e-d95b-d66e-e6dd1c96b178",
                     "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
                 },
                 "type": "lens",
@@ -166,7 +166,213 @@
                     },
                     "hidePanelTitles": true,
                     "attributes": {
-                        "title": "Repositories failed",
+                        "title": "SBOM documents",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "f06ac96d-d12f-d49b-37dc-99eb3f6502ce",
+                                "layerType": "data",
+                                "metricAccessor": "2bba7d7c-4de3-3629-1c1d-b1182302a904",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS documents = COUNT(*)"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "f06ac96d-d12f-d49b-37dc-99eb3f6502ce": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS documents = COUNT(*)"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "documents",
+                                                    "columnId": "2bba7d7c-4de3-3629-1c1d-b1182302a904",
+                                                    "label": "SBOM documents (one per repository and sweep)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "documents",
+                                                    "columnId": "2bba7d7c-4de3-3629-1c1d-b1182302a904",
+                                                    "label": "SBOM documents (one per repository and sweep)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "5db40f7c-eca9-60ee-4cc9-486b683580ea",
+                "gridData": {
+                    "x": 16,
+                    "y": 0,
+                    "w": 8,
+                    "h": 5,
+                    "i": "5db40f7c-eca9-60ee-4cc9-486b683580ea",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Repositories with errors",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "05bf6b72-bb46-e67f-f266-3560d1954298",
+                                "layerType": "data",
+                                "metricAccessor": "4ee88bae-a5c4-3cd3-8307-7d9fc114d199",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.full_name)"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "05bf6b72-bb46-e67f-f266-3560d1954298": {
+                                            "query": {
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.outcome == \"failure\"\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.full_name)"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "4ee88bae-a5c4-3cd3-8307-7d9fc114d199",
+                                                    "label": "Repositories with errors (distinct)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "repositories",
+                                                    "columnId": "4ee88bae-a5c4-3cd3-8307-7d9fc114d199",
+                                                    "label": "Repositories with errors (distinct)",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true,
+                                                    "params": {
+                                                        "format": {
+                                                            "id": "number",
+                                                            "params": {
+                                                                "decimals": 0
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "64eb8196-188d-c36a-27fa-b5f1f1c31ddf",
+                "gridData": {
+                    "x": 24,
+                    "y": 0,
+                    "w": 8,
+                    "h": 5,
+                    "i": "64eb8196-188d-c36a-27fa-b5f1f1c31ddf",
+                    "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "Error documents",
                         "visualizationType": "lnsMetric",
                         "type": "lens",
                         "references": [],
@@ -251,13 +457,13 @@
                 }
             },
             {
-                "panelIndex": "b4f8fd80-fbc5-30dd-dc7f-fd0a2af2f448",
+                "panelIndex": "961a3279-089c-5cdd-1862-8eba4487dc04",
                 "gridData": {
-                    "x": 24,
+                    "x": 32,
                     "y": 0,
-                    "w": 12,
+                    "w": 8,
                     "h": 5,
-                    "i": "b4f8fd80-fbc5-30dd-dc7f-fd0a2af2f448",
+                    "i": "961a3279-089c-5cdd-1862-8eba4487dc04",
                     "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
                 },
                 "type": "lens",
@@ -269,15 +475,15 @@
                     },
                     "hidePanelTitles": true,
                     "attributes": {
-                        "title": "Packages in all SBOMs",
+                        "title": "Packages in SBOM documents",
                         "visualizationType": "lnsMetric",
                         "type": "lens",
                         "references": [],
                         "state": {
                             "visualization": {
-                                "layerId": "acd6a920-4168-5f1b-be72-13de73058810",
+                                "layerId": "89761ca0-7d8f-a662-f158-bd091714f73b",
                                 "layerType": "data",
-                                "metricAccessor": "dd89b57a-f68c-aed0-d8df-460d43674d94",
+                                "metricAccessor": "6b4c2426-44fb-4af4-b287-df6a4d565f54",
                                 "showBar": false,
                                 "applyColorTo": "background"
                             },
@@ -288,15 +494,15 @@
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "acd6a920-4168-5f1b-be72-13de73058810": {
+                                        "89761ca0-7d8f-a662-f158-bd091714f73b": {
                                             "query": {
                                                 "esql": "FROM logs-github_dev.dependencies-*\n| WHERE event.kind == \"asset\"\n| STATS packages = SUM(github_dev.dependencies.snapshot.package_count)"
                                             },
                                             "columns": [
                                                 {
                                                     "fieldName": "packages",
-                                                    "columnId": "dd89b57a-f68c-aed0-d8df-460d43674d94",
-                                                    "label": "Packages (with duplicates between repositories)",
+                                                    "columnId": "6b4c2426-44fb-4af4-b287-df6a4d565f54",
+                                                    "label": "Packages in SBOM documents (counted for each document)",
                                                     "customLabel": true,
                                                     "meta": {
                                                         "type": "number",
@@ -317,8 +523,8 @@
                                             "allColumns": [
                                                 {
                                                     "fieldName": "packages",
-                                                    "columnId": "dd89b57a-f68c-aed0-d8df-460d43674d94",
-                                                    "label": "Packages (with duplicates between repositories)",
+                                                    "columnId": "6b4c2426-44fb-4af4-b287-df6a4d565f54",
+                                                    "label": "Packages in SBOM documents (counted for each document)",
                                                     "customLabel": true,
                                                     "meta": {
                                                         "type": "number",
@@ -356,13 +562,13 @@
                 }
             },
             {
-                "panelIndex": "c112122a-56e7-6a58-d7c8-30cdef16c1b9",
+                "panelIndex": "88310aa7-6292-a491-000c-138d1ae86fff",
                 "gridData": {
-                    "x": 36,
+                    "x": 40,
                     "y": 0,
-                    "w": 12,
+                    "w": 8,
                     "h": 5,
-                    "i": "c112122a-56e7-6a58-d7c8-30cdef16c1b9",
+                    "i": "88310aa7-6292-a491-000c-138d1ae86fff",
                     "sectionId": "bc7e72d1-656f-f6e3-67f3-3b8ccf54e9ab"
                 },
                 "type": "lens",
@@ -647,13 +853,13 @@
                 }
             },
             {
-                "panelIndex": "d268903f-ea82-66f3-c39f-01e607c5f3cd",
+                "panelIndex": "b7e0cad4-6694-53f5-bd3e-4625a5d5f213",
                 "gridData": {
                     "x": 0,
                     "y": 0,
                     "w": 16,
                     "h": 12,
-                    "i": "d268903f-ea82-66f3-c39f-01e607c5f3cd",
+                    "i": "b7e0cad4-6694-53f5-bd3e-4625a5d5f213",
                     "sectionId": "f464e6c3-1918-96f6-7908-97684f221a62"
                 },
                 "type": "lens",
@@ -664,7 +870,7 @@
                         }
                     },
                     "attributes": {
-                        "title": "Errors by error type",
+                        "title": "Error documents by error type",
                         "visualizationType": "lnsPie",
                         "type": "lens",
                         "references": [],
@@ -971,13 +1177,55 @@
                 }
             },
             {
-                "panelIndex": "84a2ea75-763d-dcf1-ed1c-0185fbe19ea1",
+                "panelIndex": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56",
                 "gridData": {
                     "x": 0,
                     "y": 0,
+                    "w": 48,
+                    "h": 3,
+                    "i": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56",
+                    "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
+                },
+                "type": "visualization",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "savedVis": {
+                        "type": "markdown",
+                        "id": "",
+                        "title": "",
+                        "description": "",
+                        "params": {
+                            "fontSize": 12,
+                            "openLinksInNewTab": false,
+                            "markdown": "The charts count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The slices add up to more than the number of repositories.\n"
+                        },
+                        "uiState": {},
+                        "data": {
+                            "aggs": [],
+                            "searchSource": {
+                                "query": {
+                                    "query": "",
+                                    "language": "kuery"
+                                },
+                                "filter": []
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "panelIndex": "83f8b7dd-78a5-0ee0-80e2-dbb67b345b44",
+                "gridData": {
+                    "x": 0,
+                    "y": 3,
                     "w": 16,
                     "h": 12,
-                    "i": "84a2ea75-763d-dcf1-ed1c-0185fbe19ea1",
+                    "i": "83f8b7dd-78a5-0ee0-80e2-dbb67b345b44",
                     "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
                 },
                 "type": "lens",
@@ -988,7 +1236,7 @@
                         }
                     },
                     "attributes": {
-                        "title": "Repositories by package ecosystem",
+                        "title": "Repositories by package ecosystem (a repository counts in every ecosystem it uses)",
                         "visualizationType": "lnsPie",
                         "type": "lens",
                         "references": [],
@@ -996,7 +1244,7 @@
                             "visualization": {
                                 "layers": [
                                     {
-                                        "layerId": "7aa45eda-cf1d-b6d9-9963-fe13798b5b15",
+                                        "layerId": "520eb805-0e4e-5324-2c94-91a8b823a84a",
                                         "layerType": "data",
                                         "colorMapping": {
                                             "assignments": [],
@@ -1032,15 +1280,15 @@
                                 "shape": "pie"
                             },
                             "query": {
-                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT(*) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "7aa45eda-cf1d-b6d9-9963-fe13798b5b15": {
+                                        "520eb805-0e4e-5324-2c94-91a8b823a84a": {
                                             "query": {
-                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT(*) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.type IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.type\n| SORT repositories DESC\n| LIMIT 10"
                                             },
                                             "columns": [
                                                 {
@@ -1100,13 +1348,13 @@
                 }
             },
             {
-                "panelIndex": "92ec3258-dd07-3109-fcb4-4c6954a7142c",
+                "panelIndex": "fb6c721d-b123-d014-9f27-c751954f7830",
                 "gridData": {
                     "x": 16,
-                    "y": 0,
+                    "y": 3,
                     "w": 16,
                     "h": 12,
-                    "i": "92ec3258-dd07-3109-fcb4-4c6954a7142c",
+                    "i": "fb6c721d-b123-d014-9f27-c751954f7830",
                     "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
                 },
                 "type": "lens",
@@ -1117,7 +1365,7 @@
                         }
                     },
                     "attributes": {
-                        "title": "Repositories by package license",
+                        "title": "Repositories by package license (a repository counts in every license it uses)",
                         "visualizationType": "lnsPie",
                         "type": "lens",
                         "references": [],
@@ -1125,7 +1373,7 @@
                             "visualization": {
                                 "layers": [
                                     {
-                                        "layerId": "ebb4a517-0ff5-470b-8b39-749ba1e41291",
+                                        "layerId": "bee5eaec-922e-0fda-eb20-5ac237ae447f",
                                         "layerType": "data",
                                         "colorMapping": {
                                             "assignments": [],
@@ -1161,15 +1409,15 @@
                                 "shape": "pie"
                             },
                             "query": {
-                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT(*) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "ebb4a517-0ff5-470b-8b39-749ba1e41291": {
+                                        "bee5eaec-922e-0fda-eb20-5ac237ae447f": {
                                             "query": {
-                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT(*) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.license IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.license\n| SORT repositories DESC\n| LIMIT 10"
                                             },
                                             "columns": [
                                                 {
@@ -1229,13 +1477,13 @@
                 }
             },
             {
-                "panelIndex": "62ea0b33-d78d-7351-c86a-5646ac8a0612",
+                "panelIndex": "18cef738-2739-578d-06b8-1e28ccce0499",
                 "gridData": {
                     "x": 32,
-                    "y": 0,
+                    "y": 3,
                     "w": 16,
                     "h": 12,
-                    "i": "62ea0b33-d78d-7351-c86a-5646ac8a0612",
+                    "i": "18cef738-2739-578d-06b8-1e28ccce0499",
                     "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
                 },
                 "type": "lens",
@@ -1246,7 +1494,7 @@
                         }
                     },
                     "attributes": {
-                        "title": "Most used packages",
+                        "title": "Most used packages (repositories that use the package)",
                         "visualizationType": "lnsDatatable",
                         "type": "lens",
                         "references": [],
@@ -1264,19 +1512,19 @@
                                         "isMetric": true
                                     }
                                 ],
-                                "layerId": "a5641211-9675-8d32-b0fd-da8aafd22a51",
+                                "layerId": "5e9890dc-baf8-7995-cfb0-48a343853965",
                                 "layerType": "data"
                             },
                             "query": {
-                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT(*) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
+                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "a5641211-9675-8d32-b0fd-da8aafd22a51": {
+                                        "5e9890dc-baf8-7995-cfb0-48a343853965": {
                                             "query": {
-                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT(*) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
+                                                "esql": "FROM logs-github_dev.dependencies-*\n| WHERE package.name IS NOT NULL\n| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.name\n| SORT repositories DESC\n| LIMIT 20"
                                             },
                                             "columns": [
                                                 {
@@ -1336,13 +1584,13 @@
                 }
             },
             {
-                "panelIndex": "1e1dcb59-7880-2140-2bd1-b3fa64e8e882",
+                "panelIndex": "17dd333b-6fad-07ab-941a-9b6243da8111",
                 "gridData": {
                     "x": 0,
-                    "y": 12,
+                    "y": 15,
                     "w": 48,
                     "h": 12,
-                    "i": "1e1dcb59-7880-2140-2bd1-b3fa64e8e882",
+                    "i": "17dd333b-6fad-07ab-941a-9b6243da8111",
                     "sectionId": "6f6d3de8-a7a9-2b72-be07-66a52e130aad"
                 },
                 "type": "lens",

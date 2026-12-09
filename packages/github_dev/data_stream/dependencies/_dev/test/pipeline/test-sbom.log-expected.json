@@ -674,6 +674,365 @@
                 "forwarded",
                 "github-dependencies"
             ]
+        },
+        {
+            "@timestamp": "2026-12-09T09:00:03.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "package"
+                ],
+                "created": "2026-12-09T09:00:30.123Z",
+                "kind": "asset",
+                "outcome": "success",
+                "type": [
+                    "info"
+                ]
+            },
+            "github_dev": {
+                "dependencies": {
+                    "repository": {
+                        "archived": false,
+                        "default_branch": "main",
+                        "disabled": false,
+                        "fork": false,
+                        "full_name": "example-org/repo-edge",
+                        "html_url": "https://github.example.com/example-org/repo-edge",
+                        "id": 1012,
+                        "name": "repo-edge",
+                        "node_id": "R_kgDOEXAMPLE1012",
+                        "owner": {
+                            "id": 9001,
+                            "login": "example-org",
+                            "type": "Organization"
+                        },
+                        "private": true,
+                        "pushed_at": "2026-12-01T10:00:00.000Z",
+                        "visibility": "private"
+                    },
+                    "sbom": {
+                        "SPDXID": "SPDXRef-DOCUMENT",
+                        "creationInfo": {
+                            "created": "2026-12-09T09:00:03Z",
+                            "creators": [
+                                "Tool: protobom-v0.0.0-example",
+                                "Tool: GitHub.com-Dependency-Graph",
+                                "Tool: dependabot"
+                            ]
+                        },
+                        "dataLicense": "CC0-1.0",
+                        "documentNamespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000001012",
+                        "name": "com.github.example-org/repo-edge",
+                        "packages": [
+                            {
+                                "SPDXID": "SPDXRef-github-example-org-repo-edge-main-a1b2c3",
+                                "downloadLocation": "git+https://github.example.com/example-org/repo-root-only",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:github/example-org/repo-root-only@main",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseDeclared": "Apache-2.0",
+                                "name": "com.github.example-org/repo-edge",
+                                "versionInfo": "main"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-npm-declared-only-1",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:npm/declared-only@1.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseDeclared": "GPL-2.0-or-later",
+                                "name": "declared-only",
+                                "versionInfo": "1.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-pypi-unknown-license-2",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:pypi/unknown-license@2.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "NOASSERTION",
+                                "licenseDeclared": "NOASSERTION",
+                                "name": "unknown-license",
+                                "versionInfo": "2.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-npm-concluded-wins-3",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:npm/concluded-wins@3.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT",
+                                "licenseDeclared": "GPL-3.0-only",
+                                "name": "concluded-wins",
+                                "versionInfo": "3.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-empty-name-4",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:cargo/",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "",
+                                "name": "",
+                                "versionInfo": ""
+                            },
+                            {
+                                "SPDXID": "SPDXRef-gem-empty-strings-5",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:gem/empty-strings",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "",
+                                "licenseDeclared": "",
+                                "name": "empty-strings",
+                                "versionInfo": ""
+                            },
+                            {
+                                "SPDXID": "SPDXRef-golang-mod-6",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:golang/github.com/example/mod@v1.2.3%2Bincompatible",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT OR GPL-3.0",
+                                "name": "github.com/example/mod",
+                                "versionInfo": "v1.2.3%2Bincompatible"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-npm-scope-7",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:npm/%40scope/pkg@1.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT",
+                                "name": "@scope/pkg",
+                                "versionInfo": "1.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-githubactions-checkout-8",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:githubactions/actions/checkout@v4",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT",
+                                "name": "actions/checkout",
+                                "versionInfo": "v4"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-nopurl-9",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "not-a-purl",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "name": "no-purl",
+                                "versionInfo": "1.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-npm-dup-10",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:npm/duplicate-dependency@1.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT",
+                                "name": "duplicate-dependency",
+                                "versionInfo": "1.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-npm-dup-11",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "pkg:npm/duplicate-dependency@1.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "MIT",
+                                "name": "duplicate-dependency",
+                                "versionInfo": "1.0.0"
+                            }
+                        ],
+                        "relationships": [
+                            {
+                                "relatedSpdxElement": "SPDXRef-npm-declared-only-1",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-pypi-unknown-license-2",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-npm-concluded-wins-3",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-empty-name-4",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-gem-empty-strings-5",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-golang-mod-6",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-npm-scope-7",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-githubactions-checkout-8",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-nopurl-9",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-npm-dup-10",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-npm-dup-11",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            }
+                        ],
+                        "spdxVersion": "SPDX-2.3"
+                    },
+                    "snapshot": {
+                        "package_count": 12,
+                        "package_name_versions": [
+                            "com.github.example-org/repo-edge@main",
+                            "declared-only@1.0.0",
+                            "unknown-license@2.0.0",
+                            "concluded-wins@3.0.0",
+                            "empty-strings",
+                            "github.com/example/mod@v1.2.3%2Bincompatible",
+                            "@scope/pkg@1.0.0",
+                            "actions/checkout@v4",
+                            "no-purl@1.0.0",
+                            "duplicate-dependency@1.0.0"
+                        ],
+                        "relationship_count": 11,
+                        "report_id": "11111111-2222-4333-8444-000000001012",
+                        "requested_at": "2026-12-09T08:59:58.000Z"
+                    },
+                    "sweep_started_at": "2026-12-09T08:59:50.000Z"
+                }
+            },
+            "organization": {
+                "id": "9001",
+                "name": "example-org"
+            },
+            "package": {
+                "license": [
+                    "Apache-2.0",
+                    "GPL-2.0-or-later",
+                    "MIT",
+                    "MIT OR GPL-3.0"
+                ],
+                "name": [
+                    "com.github.example-org/repo-edge",
+                    "declared-only",
+                    "unknown-license",
+                    "concluded-wins",
+                    "empty-strings",
+                    "github.com/example/mod",
+                    "@scope/pkg",
+                    "actions/checkout",
+                    "no-purl",
+                    "duplicate-dependency"
+                ],
+                "type": [
+                    "github",
+                    "npm",
+                    "pypi",
+                    "gem",
+                    "golang",
+                    "githubactions"
+                ],
+                "version": [
+                    "main",
+                    "1.0.0",
+                    "2.0.0",
+                    "3.0.0",
+                    "v1.2.3%2Bincompatible",
+                    "v4"
+                ]
+            },
+            "tags": [
+                "forwarded",
+                "github-dependencies"
+            ]
         }
     ]
 }

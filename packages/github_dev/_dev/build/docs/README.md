@@ -73,7 +73,30 @@ Each SBOM document also has the ECS fields `package.name`, `package.version`, `p
 
 Every list has no duplicates and no empty values, so a repository with 200 packages of the same ecosystem has one `package.type` value. The root entry of the SBOM (the entry that the document `DESCRIBES`, which is the repository itself) is not a dependency, so it is not in these lists. It stays in `github_dev.dependencies.sbom.packages`. `package.reference` is not set: GitHub does not give a URL for a dependency (`downloadLocation` is `NOASSERTION`), and a purl is not a URL.
 
-The lists are independent of each other. The position of a name in `package.name` does not match the position of its version in `package.version`. **A search for a package name together with a version must use `github_dev.dependencies.snapshot.package_name_versions`, not `package.name` and `package.version`**, otherwise it can match a repository that has the name and the version in different packages. Use `package.name`, `package.type` and `package.license` alone for questions such as "which repositories use a Go module" or "which repositories use a GPL licensed package".
+The lists are independent of each other. The position of a name in `package.name` does not match the position of its version in `package.version`. **A search for a package name together with a version must use `github_dev.dependencies.snapshot.package_name_versions`, not `package.name` and `package.version`**, otherwise it can match a repository that has the name and the version in different packages. Use `package.name`, `package.type` and `package.license` alone for questions such as "which repositories use a Go module" or "which repositories use a package with a GPL license".
+
+`package.license` holds SPDX license identifiers and SPDX expressions exactly as GitHub reports them, for example `MIT`, `GPL-2.0-or-later` or `MIT OR GPL-3.0`. A search for "GPL" must therefore use a pattern and not an exact value:
+
+KQL:
+
+```
+package.license: *GPL*
+```
+
+ES|QL (the fields are lists, so an `==` or `LIKE` comparison on the list itself does not match. Use `MV_CONTAINS` for one exact value, or `MV_EXPAND` before a pattern):
+
+```
+FROM logs-github_dev.dependencies-*
+| WHERE MV_CONTAINS(package.license, "GPL-3.0-only")
+| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.full_name)
+
+FROM logs-github_dev.dependencies-*
+| MV_EXPAND package.license
+| WHERE package.license LIKE "*GPL*"
+| STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.full_name) BY package.license
+```
+
+Each sweep adds one document per repository, so count distinct repositories when the time range covers more than one sweep.
 
 Limits of this search:
 

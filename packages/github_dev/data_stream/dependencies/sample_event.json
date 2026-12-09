@@ -1,22 +1,22 @@
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "48c0f4b9-515b-4459-bba8-14beee972f18",
-        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
-        "name": "elastic-agent-41912",
+        "ephemeral_id": "9641ee3d-6a55-47cb-b31e-7cb558aeec76",
+        "id": "e2a4065b-875a-4e7e-8c61-2da2432d4216",
+        "name": "elastic-agent-77580",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "61048",
+        "namespace": "77553",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "b821566f-024c-43e4-b8af-3cee2201ecd2",
+        "id": "e2a4065b-875a-4e7e-8c61-2da2432d4216",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -25,9 +25,9 @@
         "category": [
             "package"
         ],
-        "created": "2026-12-09T16:35:37.484Z",
+        "created": "2026-12-09T16:51:16.260Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T16:35:48Z",
+        "ingested": "2026-12-09T16:51:27Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -111,7 +111,7 @@
                     ],
                     "licenseConcluded": [
                         "MIT",
-                        "MIT",
+                        "Apache-2.0",
                         "MIT"
                     ],
                     "licenseDeclared": "Apache-2.0",
@@ -159,9 +159,9 @@
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T16:35:35.000Z"
+                "requested_at": "2026-12-09T16:51:14.000Z"
             },
-            "sweep_started_at": "2026-12-09T16:35:35.474Z"
+            "sweep_started_at": "2026-12-09T16:51:14.249Z"
         }
     },
     "input": {
@@ -172,7 +172,10 @@
         "name": "example-org"
     },
     "package": {
-        "license": "MIT",
+        "license": [
+            "MIT",
+            "Apache-2.0"
+        ],
         "name": [
             "lodash",
             "express",

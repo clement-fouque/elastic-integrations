@@ -208,7 +208,7 @@ processors:
         `versionInfo`). A search for one value of this field matches one package, so a name from one
         package is never combined with a version from another package.
         Also fills the ECS fields `package.name`, `package.version`, `package.type` (the purl type),
-        and `package.license` (`licenseConcluded`, else `licenseDeclared`). Each one is a list without
+        and `package.license` (`licenseConcluded`, else `licenseDeclared`). A package without a name is skipped. Each one is a list without
         duplicates and without empty values, and the lists are independent: the position of a name does
         not match the position of a version. The root entry (the package that the document DESCRIBES,
         which is the repository itself) is left out of `package.*`, because it is the repository and not a
@@ -247,12 +247,10 @@ processors:
           if (name instanceof String && name.length() > 0) {
             name_versions.add(has_version ? name + '@' + version : name);
           }
-          if (root_ids.contains(package_entry.SPDXID)) {
+          if (!(name instanceof String) || name.length() == 0 || root_ids.contains(package_entry.SPDXID)) {
             continue;
           }
-          if (name instanceof String && name.length() > 0) {
-            names.add(name);
-          }
+          names.add(name);
           if (has_version) {
             versions.add(version);
           }

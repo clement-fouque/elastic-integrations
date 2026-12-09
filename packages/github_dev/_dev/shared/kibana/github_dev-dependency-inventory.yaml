@@ -47,22 +47,52 @@ dashboards:
           panels:
             - title: Repositories collected
               hide_title: true
-              size: {w: 12, h: 5}
+              size: {w: 8, h: 5}
               esql:
                 type: metric
                 query:
                   - FROM logs-github_dev.dependencies-*
                   - "WHERE event.kind == \"asset\""
-                  - "STATS repositories = COUNT(*)"
+                  - "STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id)"
                 primary:
                   field: repositories
-                  label: Repositories collected
+                  label: Repositories collected (distinct)
                   format:
                     type: number
                     decimals: 0
-            - title: Repositories failed
+            - title: SBOM documents
               hide_title: true
-              size: {w: 12, h: 5}
+              size: {w: 8, h: 5}
+              esql:
+                type: metric
+                query:
+                  - FROM logs-github_dev.dependencies-*
+                  - "WHERE event.kind == \"asset\""
+                  - "STATS documents = COUNT(*)"
+                primary:
+                  field: documents
+                  label: SBOM documents (one per repository and sweep)
+                  format:
+                    type: number
+                    decimals: 0
+            - title: Repositories with errors
+              hide_title: true
+              size: {w: 8, h: 5}
+              esql:
+                type: metric
+                query:
+                  - FROM logs-github_dev.dependencies-*
+                  - "WHERE event.outcome == \"failure\""
+                  - "STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.full_name)"
+                primary:
+                  field: repositories
+                  label: Repositories with errors (distinct)
+                  format:
+                    type: number
+                    decimals: 0
+            - title: Error documents
+              hide_title: true
+              size: {w: 8, h: 5}
               esql:
                 type: metric
                 query:
@@ -75,9 +105,9 @@ dashboards:
                   format:
                     type: number
                     decimals: 0
-            - title: Packages in all SBOMs
+            - title: Packages in SBOM documents
               hide_title: true
-              size: {w: 12, h: 5}
+              size: {w: 8, h: 5}
               esql:
                 type: metric
                 query:
@@ -86,13 +116,13 @@ dashboards:
                   - "STATS packages = SUM(github_dev.dependencies.snapshot.package_count)"
                 primary:
                   field: packages
-                  label: Packages (with duplicates between repositories)
+                  label: Packages in SBOM documents (counted for each document)
                   format:
                     type: number
                     compact: true
             - title: Last collection
               hide_title: true
-              size: {w: 12, h: 5}
+              size: {w: 8, h: 5}
               esql:
                 type: metric
                 query:
@@ -132,7 +162,7 @@ dashboards:
         section:
           collapsed: false
           panels:
-            - title: Errors by error type
+            - title: Error documents by error type
               size: {w: 16, h: 12}
               esql:
                 type: pie
@@ -175,42 +205,47 @@ dashboards:
         section:
           collapsed: false
           panels:
-            - title: Repositories by package ecosystem
+            - hide_title: true
+              size: {w: 48, h: 3}
+              markdown:
+                content: |
+                  The charts count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The slices add up to more than the number of repositories.
+            - title: Repositories by package ecosystem (a repository counts in every ecosystem it uses)
               size: {w: 16, h: 12}
               esql:
                 type: pie
                 query:
                   - FROM logs-github_dev.dependencies-*
                   - "WHERE package.type IS NOT NULL"
-                  - "STATS repositories = COUNT(*) BY package.type"
+                  - "STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.type"
                   - "SORT repositories DESC"
                   - "LIMIT 10"
                 metrics:
                   - field: repositories
                 breakdowns:
                   - field: package.type
-            - title: Repositories by package license
+            - title: Repositories by package license (a repository counts in every license it uses)
               size: {w: 16, h: 12}
               esql:
                 type: pie
                 query:
                   - FROM logs-github_dev.dependencies-*
                   - "WHERE package.license IS NOT NULL"
-                  - "STATS repositories = COUNT(*) BY package.license"
+                  - "STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.license"
                   - "SORT repositories DESC"
                   - "LIMIT 10"
                 metrics:
                   - field: repositories
                 breakdowns:
                   - field: package.license
-            - title: Most used packages
+            - title: Most used packages (repositories that use the package)
               size: {w: 16, h: 12}
               esql:
                 type: datatable
                 query:
                   - FROM logs-github_dev.dependencies-*
                   - "WHERE package.name IS NOT NULL"
-                  - "STATS repositories = COUNT(*) BY package.name"
+                  - "STATS repositories = COUNT_DISTINCT(github_dev.dependencies.repository.id) BY package.name"
                   - "SORT repositories DESC"
                   - "LIMIT 20"
                 breakdowns:
