@@ -110,7 +110,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 1. In Kibana, go to **Management > Integrations** and add the **GitHub (development)** integration.
 2. Enter the **Access token**.
 3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, or if you set **Include repositories** or **Exclude repositories** together with **Repositories**, the integration writes one error document with the type `configuration` and stops. Values of zero for the report settings and a page size outside 1 to 100 are rejected in the same way.
-   * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. A repository in both lists is excluded.
+   * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. Letter case is ignored, as on GitHub. A repository in both lists is excluded. The integration also keeps only repositories whose owner is the organization, so a repository of another account is never collected even if GitHub lists it.
    * **Repositories**: a list of `owner/repository` names. An entry must be `owner/repository`. The owner can have letters, digits and hyphens, and the repository name can have letters, digits, hyphens, underscores and dots. Any other value is a configuration error. The organization name is checked in the same way.
 4. Optionally change the other settings:
 
@@ -143,7 +143,7 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 ## Performance and scaling
 
 * Output size: one document has about the size of its SBOM. Small repositories give a few KB, a repository with 4,000 packages about 3 MB, and the largest SBOM seen (28,000 packages, 248,000 relationships) about 72 MB. For 5,600 repositories, expect roughly 0.5 to 1.6 GB of JSON per sweep.
-* Large documents: Elasticsearch accepts a request of at most `http.max_content_length` bytes, 100 MB by default. A bulk request with two very large SBOMs, or one SBOM above this size, is rejected by Elasticsearch. The failure is visible in the Elastic Agent output logs and not as a document in the data stream. The integration has no workaround. On self-managed Elasticsearch and Elastic Cloud Hosted, increase the static setting `http.max_content_length` in `elasticsearch.yml` (or in the user settings on Elastic Cloud Hosted). On Elastic Cloud Serverless, Elastic manages node-level settings, so you cannot change it. Contact Elastic support if you reach this limit.
+* Large documents: Elasticsearch accepts a request of at most `http.max_content_length` bytes, 100 MB by default. A bulk request with two very large SBOMs, or one SBOM above this size, is rejected by Elasticsearch. The failure is visible in the Elastic Agent output logs and not as a document in the data stream. The integration has no workaround. On self-managed Elasticsearch and Elastic Cloud Hosted, increase the static setting `http.max_content_length` in `elasticsearch.yml` (or in the user settings on Elastic Cloud Hosted). On Elastic Cloud Serverless, Elastic manages node-level settings, so this setting may not be changeable. Contact Elastic support if you reach this limit.
 * Run limit: one run of the input can make at most 100,000 evaluation steps. A step is one API request or one wait. A sweep needs about 3 steps per repository (one to request the report, one or two to check it) plus about 60 steps for listing 6,000 repositories and a few waits for rate limits, so about 18,000 steps for 6,000 repositories. If a sweep still reaches the limit, the run ends, the saved progress is kept, and the rest of the sweep continues at the next interval. Reports that stay pending for a long time use more steps, one per check.
 * Memory: Elastic Agent holds the downloaded report and its decoded form in memory while it handles one repository. The largest report seen was 72 MB.
 * Retention: every sweep stores a new snapshot of every repository. The data stream keeps 30 days of data by default, using an ILM policy on stacks with ILM and a data stream lifecycle on Serverless. Change the retention to match your needs. The `_id` of a document is built from the repository ID and the report namespace, so the same report delivered twice is stored once.
@@ -289,22 +289,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "81f752af-7ea1-4592-8dab-b59b1636c6fc",
-        "id": "4ebf7ee1-93c0-491e-a74f-89b88bff280b",
-        "name": "elastic-agent-38168",
+        "ephemeral_id": "3171918b-6e2b-4f8e-89a4-daa380c184a6",
+        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
+        "name": "elastic-agent-38388",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "46665",
+        "namespace": "23050",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "4ebf7ee1-93c0-491e-a74f-89b88bff280b",
+        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -313,9 +313,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T13:24:45.950Z",
+        "created": "2026-12-09T13:39:05.934Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T13:24:57Z",
+        "ingested": "2026-12-09T13:39:16Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -447,9 +447,9 @@ An example event for `dependencies` looks as following:
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T13:24:43.000Z"
+                "requested_at": "2026-12-09T13:39:03.000Z"
             },
-            "sweep_started_at": "2026-12-09T13:24:43.940Z"
+            "sweep_started_at": "2026-12-09T13:39:03.919Z"
         }
     },
     "input": {

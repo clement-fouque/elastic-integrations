@@ -1,22 +1,22 @@
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "81f752af-7ea1-4592-8dab-b59b1636c6fc",
-        "id": "4ebf7ee1-93c0-491e-a74f-89b88bff280b",
-        "name": "elastic-agent-38168",
+        "ephemeral_id": "3171918b-6e2b-4f8e-89a4-daa380c184a6",
+        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
+        "name": "elastic-agent-38388",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "46665",
+        "namespace": "23050",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "4ebf7ee1-93c0-491e-a74f-89b88bff280b",
+        "id": "d902532d-8131-4ee6-bc52-99bab3b5ce42",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -25,9 +25,9 @@
         "category": [
             "package"
         ],
-        "created": "2026-12-09T13:24:45.950Z",
+        "created": "2026-12-09T13:39:05.934Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T13:24:57Z",
+        "ingested": "2026-12-09T13:39:16Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -159,9 +159,9 @@
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T13:24:43.000Z"
+                "requested_at": "2026-12-09T13:39:03.000Z"
             },
-            "sweep_started_at": "2026-12-09T13:24:43.940Z"
+            "sweep_started_at": "2026-12-09T13:39:03.919Z"
         }
     },
     "input": {

@@ -78,8 +78,8 @@ program: |-
     "access_token": state.access_token,
     "owner": state.?owner.orValue(""),
     "listed_repositories": state.?repositories.orValue([]),
-    "include_names": state.?include_repositories.orValue([]),
-    "exclude_names": state.?exclude_repositories.orValue([]),
+    "include_names": state.?include_repositories.orValue([]).map(name, name.to_lower()),
+    "exclude_names": state.?exclude_repositories.orValue([]).map(name, name.to_lower()),
     "check_wait_seconds": int(duration(state.report_check_interval).getSeconds()),
     "report_timeout_seconds": int(duration(state.report_timeout).getSeconds()),
     "max_pending_reports": int(state.max_pending_reports),
@@ -88,7 +88,7 @@ program: |-
     "has_queue": state.?queue.orValue(null) != null,
     "queue": state.?queue.orValue([]),
     "pending": state.?pending.orValue(state.?cursor.pending.orValue({})),
-    "sweep_started_at": state.?cursor.sweep.started_at.orValue(""),
+    "sweep_started_at": state.?cursor.sweep.started_at.orValue(state.?sweep_started.orValue("")),
     "started_count": int(state.?cursor.sweep.started_count.orValue(0)),
     "next_page_url": state.?next_page_url.orValue(""),
     "discovered": state.?discovered.orValue([]),
@@ -127,6 +127,8 @@ program: |-
           "invalid_settings"
         : (settings.resume_after > settings.now_seconds) ?
           "wait"
+        : (!settings.has_queue && settings.sweep_started_at == "") ?
+          "begin_sweep"
         : !settings.has_queue ?
           ((settings.owner != "") ? "discover" : "list_selected")
         : (size(facts.due_reports) > 0) ?
@@ -192,7 +194,7 @@ program: |-
         // Write the error document once and report the failure in the input status.
         // The state and the saved progress of this sweep are cleared, so the next run
         // starts a new sweep from the first repository. The cursor is replaced as a whole.
-        state.drop(["pending", "queue", "next_page_url", "discovered", "attempts", "resume_after", "fatal", "fatal_doc"]).with(
+        state.drop(["pending", "queue", "next_page_url", "discovered", "attempts", "resume_after", "fatal", "fatal_doc", "sweep_started"]).with(
           {
             "cursor": {"pending": {}},
             "events": {"message": settings.fatal_doc, "error": {"code": "GitHubDependencies", "id": "collection_stopped", "message": settings.fatal}},
@@ -203,9 +205,20 @@ program: |-
         state.with(
           {
             "queue": null,
+            "sweep_started": "",
             "events": [{"retry": true}],
             "cursor": {"pending": {}, "last_sweep": {"started_at": plan.sweep_started_at, "finished_at": string(now)}},
             "want_more": false,
+          }
+        )
+      : (plan.action == "begin_sweep") ?
+        // Remember when the sweep started, so that every document of the sweep, also the error
+        // documents of the discovery, has the same sweep start time. The cursor is written later.
+        state.with(
+          {
+            "sweep_started": plan.sweep_started_at,
+            "events": [{"retry": true}],
+            "want_more": true,
           }
         )
       : (plan.action == "invalid_settings") ?
@@ -408,14 +421,18 @@ program: |-
                           "want_more": true,
                         }
                       )
-                    : (size((settings.discovered + fetched).filter(repository,
-                        (
-                          size(settings.include_names) == 0 || repository.name in settings.include_names ||
-                          repository.full_name in settings.include_names
-                        ) && !(
-                          repository.name in settings.exclude_names || repository.full_name in settings.exclude_names
-                        )
-                      )) == 0) ?
+                    :
+                    (settings.discovered + fetched).filter(repository,
+                      // Only repositories that the organization owns (forks owned by other accounts are not collected).
+                      // Names are compared without case, as GitHub does.
+                      repository.owner.login.to_lower() == settings.owner.to_lower() && (
+                        size(settings.include_names) == 0 || repository.name.to_lower() in settings.include_names ||
+                        repository.full_name.to_lower() in settings.include_names
+                      ) && !(
+                        repository.name.to_lower() in settings.exclude_names || repository.full_name.to_lower() in settings.exclude_names
+                      )
+                    ).as(selected,
+                    (size(selected) == 0) ?
                       // Nothing is selected. Report it once instead of finishing without a trace.
                       state.with(
                         {
@@ -432,23 +449,14 @@ program: |-
                           "next_page_url": "",
                           "discovered": [],
                           "attempts": 0,
-                          "queue": tail(
-                            (settings.discovered + fetched).filter(repository,
-                              (
-                                size(settings.include_names) == 0 || repository.name in settings.include_names ||
-                                repository.full_name in settings.include_names
-                              ) && !(
-                                repository.name in settings.exclude_names || repository.full_name in settings.exclude_names
-                              )
-                            ),
-                            settings.started_count
-                          ),
+                          "queue": tail(selected, settings.started_count),
                           "resume_after": reply.pause_until,
                           "events": [{"retry": true}],
                           "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending},
                           "want_more": true,
                         }
                       )
+                    )
                   )
                 : (plan.action == "generate_report") ?
                   // The report is requested. Save it as pending and move on to the next repository.

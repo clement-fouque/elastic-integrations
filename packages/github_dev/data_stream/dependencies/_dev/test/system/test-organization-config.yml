@@ -8,19 +8,22 @@ data_stream:
     access_token: test-token
     owner: example-org
     include_repositories:
-      - repo-alpha
-      - repo-beta
+      - Repo-Alpha
+      - REPO-BETA
       - repo-excluded
       - repo-expired
+      - repo-external-fork
       - repo-large
       - repo-no-graph
       - repo-root-only
     exclude_repositories:
-      - repo-excluded
+      - Repo-Excluded
     interval: 24h
     report_check_interval: 2s
     batch_size: 3
 # Documents: 4 SBOMs (alpha, beta, large, root-only) and 2 errors (no-graph, expired).
 # repo-not-included is not in the include list and repo-excluded is in the exclude list.
+# The include and exclude lists are written in other letter cases than the names (names are compared without case).
+# repo-external-fork is in the include list but is owned by another account, so it must not be collected.
 assert:
   hit_count: 6

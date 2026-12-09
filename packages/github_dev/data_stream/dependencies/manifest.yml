@@ -44,7 +44,7 @@ streams:
         type: text
         title: Include repositories
         description: >-
-          Only with `Organization`. Repository names to collect, for example `example-repo`. Names must match exactly. When this list is empty, all repositories are collected.
+          Only with `Organization`. Repository names to collect, for example `example-repo`. Names must match the full repository name, but letter case is ignored, as on GitHub. When this list is empty, all repositories are collected.
         multi: true
         required: false
         show_user: true
@@ -52,7 +52,7 @@ streams:
         type: text
         title: Exclude repositories
         description: >-
-          Only with `Organization`. Repository names to skip, for example `example-repo`. Names must match exactly. A repository in both lists is skipped.
+          Only with `Organization`. Repository names to skip, for example `example-repo`. Names must match the full repository name, but letter case is ignored, as on GitHub. A repository in both lists is skipped.
         multi: true
         required: false
         show_user: true

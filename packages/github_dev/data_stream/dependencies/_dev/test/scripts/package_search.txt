@@ -31,6 +31,11 @@ add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_
 get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 6 -confirm 10s -timeout 5m ${DATA_STREAM_NAME}
 cp stdout got_docs.json
 
+# The repository of another account is in the include list and in the listing, and must not be collected.
+# The -want 6 -confirm 10s above fails if a seventh document arrives.
+exec jq -r '[.hits.hits[]._source | select((.github_dev.dependencies.repository.full_name // "") | startswith("other-account/"))] | length' got_docs.json
+stdout '^0$'
+
 # The large SBOM has more than 10,000 packages and was indexed as one document.
 exec jq -r '[.hits.hits[]._source | select(.github_dev.dependencies.repository.full_name == "example-org/repo-large") | .github_dev.dependencies.snapshot.package_count] | .[0]' got_docs.json
 stdout '^10052$'
@@ -95,15 +100,16 @@ data_stream:
     access_token: test-token
     owner: example-org
     include_repositories:
-      - repo-alpha
-      - repo-beta
+      - Repo-Alpha
+      - REPO-BETA
       - repo-excluded
       - repo-expired
+      - repo-external-fork
       - repo-large
       - repo-no-graph
       - repo-root-only
     exclude_repositories:
-      - repo-excluded
+      - Repo-Excluded
     interval: 24h
     report_check_interval: 2s
     batch_size: 3
