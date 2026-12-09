@@ -142,7 +142,7 @@ rules:
           Content-Type:
             - 'application/json; charset=utf-8'
           Location:
-            - 'http://{{ .request.host }}/blob/repo-alpha.json'
+            - 'http://{{ slice .request.host 0 (sum (len .request.host) -5) }}.:8090/blob/repo-alpha.json'
           X-Ratelimit-Limit:
             - '5000'
           X-Ratelimit-Remaining:
@@ -153,6 +153,14 @@ rules:
             - '{{ (now "1h").Unix }}'
         body: |-
           {}
+  - path: /blob/repo-alpha.json
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - '.+'
+    responses:
+      - status_code: 401
+        body: '{"error":"The download request must not have an Authorization header"}'
   - path: /blob/repo-alpha.json
     methods: [GET]
     responses:
@@ -193,7 +201,7 @@ rules:
           Content-Type:
             - 'application/json; charset=utf-8'
           Location:
-            - 'http://{{ .request.host }}/blob/repo-beta.json'
+            - 'http://{{ slice .request.host 0 (sum (len .request.host) -5) }}.:8090/blob/repo-beta.json'
           X-Ratelimit-Limit:
             - '5000'
           X-Ratelimit-Remaining:
@@ -235,7 +243,7 @@ rules:
           Content-Type:
             - 'application/json; charset=utf-8'
           Location:
-            - 'http://{{ .request.host }}/blob/repo-large.json'
+            - 'http://{{ slice .request.host 0 (sum (len .request.host) -5) }}.:8090/blob/repo-large.json'
           X-Ratelimit-Limit:
             - '5000'
           X-Ratelimit-Remaining:
@@ -277,7 +285,7 @@ rules:
           Content-Type:
             - 'application/json; charset=utf-8'
           Location:
-            - 'http://{{ .request.host }}/blob/repo-root-only.json'
+            - 'http://{{ slice .request.host 0 (sum (len .request.host) -5) }}.:8090/blob/repo-root-only.json'
           X-Ratelimit-Limit:
             - '5000'
           X-Ratelimit-Remaining:
@@ -290,6 +298,14 @@ rules:
           {}
   - path: /blob/repo-beta.json
     methods: [GET]
+    request_headers:
+      Authorization:
+        - '.+'
+    responses:
+      - status_code: 401
+        body: '{"error":"The download request must not have an Authorization header"}'
+  - path: /blob/repo-beta.json
+    methods: [GET]
     responses:
       - status_code: 200
         headers:
@@ -299,6 +315,14 @@ rules:
           {"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"com.github.example-org/repo-beta","documentNamespace":"https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-319470032427","comment":"Exact versions could not be resolved for some packages. For more information: https://docs.github.com/en/code-security/supply-chain-security","creationInfo":{"creators":["Tool: protobom-v0.0.0-example","Tool: GitHub.com-Dependency-Graph","Tool: dependabot"],"created":"2026-12-09T09:00:02Z"},"packages":[{"name":"com.github.example-org/repo-beta","SPDXID":"SPDXRef-github-example-org-repo-beta-main-a1b2c3","versionInfo":"main","downloadLocation":"git+https://github.example.com/example-org/repo-beta","filesAnalyzed":false,"licenseDeclared":"Apache-2.0","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:github/example-org/repo-beta@main"}]},{"name":"lodash","SPDXID":"SPDXRef-npm-lodash-3.10.1-000001","versionInfo":"3.10.1","downloadLocation":"NOASSERTION","filesAnalyzed":false,"licenseConcluded":"MIT","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:npm/lodash@3.10.1"}]},{"name":"express","SPDXID":"SPDXRef-npm-express-4.17.21-000002","versionInfo":"4.17.21","downloadLocation":"NOASSERTION","filesAnalyzed":false,"licenseConcluded":"MIT","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:npm/express@4.17.21"}]},{"name":"@example/ui","SPDXID":"SPDXRef-npm-example-ui-^2.0.0-000003","versionInfo":"^2.0.0","downloadLocation":"NOASSERTION","filesAnalyzed":false,"licenseConcluded":"MIT","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:npm/@example/ui@^2.0.0"}]}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relatedSpdxElement":"SPDXRef-github-example-org-repo-beta-main-a1b2c3","relationshipType":"DESCRIBES"},{"spdxElementId":"SPDXRef-github-example-org-repo-beta-main-a1b2c3","relatedSpdxElement":"SPDXRef-npm-lodash-3.10.1-000001","relationshipType":"DEPENDS_ON"},{"spdxElementId":"SPDXRef-github-example-org-repo-beta-main-a1b2c3","relatedSpdxElement":"SPDXRef-npm-express-4.17.21-000002","relationshipType":"DEPENDS_ON"},{"spdxElementId":"SPDXRef-github-example-org-repo-beta-main-a1b2c3","relatedSpdxElement":"SPDXRef-npm-example-ui-^2.0.0-000003","relationshipType":"DEPENDS_ON"}]}
   - path: /blob/repo-root-only.json
     methods: [GET]
+    request_headers:
+      Authorization:
+        - '.+'
+    responses:
+      - status_code: 401
+        body: '{"error":"The download request must not have an Authorization header"}'
+  - path: /blob/repo-root-only.json
+    methods: [GET]
     responses:
       - status_code: 200
         headers:
@@ -306,6 +330,14 @@ rules:
             - 'text/plain; charset=utf-8'
         body: |-
           {"spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT","name":"com.github.example-org/repo-root-only","documentNamespace":"https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-644961147115","creationInfo":{"creators":["Tool: protobom-v0.0.0-example","Tool: GitHub.com-Dependency-Graph","Tool: dependabot"],"created":"2026-12-09T09:00:03Z"},"packages":[{"name":"com.github.example-org/repo-root-only","SPDXID":"SPDXRef-github-example-org-repo-root-only-main-a1b2c3","versionInfo":"main","downloadLocation":"git+https://github.example.com/example-org/repo-root-only","filesAnalyzed":false,"licenseDeclared":"Apache-2.0","externalRefs":[{"referenceCategory":"PACKAGE-MANAGER","referenceType":"purl","referenceLocator":"pkg:github/example-org/repo-root-only@main"}]}],"relationships":[{"spdxElementId":"SPDXRef-DOCUMENT","relatedSpdxElement":"SPDXRef-github-example-org-repo-root-only-main-a1b2c3","relationshipType":"DESCRIBES"}]}
+  - path: /blob/repo-large.json
+    methods: [GET]
+    request_headers:
+      Authorization:
+        - '.+'
+    responses:
+      - status_code: 401
+        body: '{"error":"The download request must not have an Authorization header"}'
   - path: /blob/repo-large.json
     methods: [GET]
     responses:

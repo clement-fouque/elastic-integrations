@@ -93,6 +93,7 @@ program: |-
     "attempts": int(state.?attempts.orValue(0)),
     "resume_after": int(state.?resume_after.orValue(0)),
     "fatal": state.?fatal.orValue(""),
+    "fatal_doc": state.?fatal_doc.orValue(""),
   }.as(settings,
     // Step 1: decide what to do now. No request is made here.
     {
@@ -101,13 +102,22 @@ program: |-
       "timed_out_reports": settings.pending.values().filter(report, int(report.requested_at) + settings.report_timeout_seconds <= settings.now_seconds),
       "head": (size(settings.queue) > 0) ? (settings.queue[0]) : {},
       "queue_size": size(settings.queue),
-      "valid_selection": settings.owner != "" != (size(settings.listed_repositories) > 0),
+      // Empty when the settings are valid, otherwise the message of the configuration error.
+      "config_error": (settings.owner != "") == (size(settings.listed_repositories) > 0) ?
+        "Invalid repository selection: set either Organization or Repositories, not both and not neither."
+      : (settings.owner == "" && (size(settings.include_names) > 0 || size(settings.exclude_names) > 0)) ?
+        "Include repositories and Exclude repositories can only be used with Organization."
+      : (settings.max_pending_reports < 1) ? "Maximum pending reports must be at least 1."
+      : (settings.check_wait_seconds < 1) ? "Report check interval must be at least 1s."
+      : (settings.report_timeout_seconds < 1) ? "Pending report timeout must be at least 1s."
+      : (settings.max_retries < 1) ? "Maximum tries per request must be at least 1."
+      : (settings.page_size < 1 || settings.page_size > 100) ? "Page size must be between 1 and 100." : "",
     }.as(facts,
       {
         "action": (settings.fatal != "") ?
           "raise_fatal"
-        : !facts.valid_selection ?
-          "invalid_selection"
+        : (facts.config_error != "") ?
+          "invalid_settings"
         : (settings.resume_after > settings.now_seconds) ?
           "wait"
         : !settings.has_queue ?
@@ -122,6 +132,7 @@ program: |-
         "wait_seconds": (settings.resume_after > settings.now_seconds) ?
           (settings.resume_after - settings.now_seconds)
         : (size(facts.pending_list) > 0) ? [1, int(facts.pending_list.map(report, report.next_check_at).min()) - settings.now_seconds].max() : 1,
+        "config_error": facts.config_error,
         "report": (size(facts.due_reports) > 0) ? (facts.due_reports[0]) : {},
         "expired_report": (size(facts.timed_out_reports) > 0) ? (facts.timed_out_reports[0]) : {},
         "repository": facts.head,
@@ -174,9 +185,11 @@ program: |-
           }
         )
       : (plan.action == "raise_fatal") ?
-        state.with(
+        // Write the error document once and report the failure in the input status.
+        // The state of this sweep is cleared, so the next run starts a new sweep.
+        state.drop(["pending", "queue", "next_page_url", "discovered", "attempts", "resume_after", "fatal", "fatal_doc"]).with(
           {
-            "events": {"error": {"code": "GitHubDependencies", "id": "collection_stopped", "message": settings.fatal}},
+            "events": {"message": settings.fatal_doc, "error": {"code": "GitHubDependencies", "id": "collection_stopped", "message": settings.fatal}},
             "want_more": false,
           }
         )
@@ -189,11 +202,12 @@ program: |-
             "want_more": false,
           }
         )
-      : (plan.action == "invalid_selection") ?
+      : (plan.action == "invalid_settings") ?
         state.with(
           {
-            "fatal": "Invalid repository selection: set either Organization or Repositories, not both and not neither.",
-            "events": [{"message": plan.error_base.with({"error": {"stage": "configuration", "message": "Invalid repository selection: set either Organization or Repositories, not both and not neither."}}).encode_json()}],
+            "fatal": plan.config_error,
+            "fatal_doc": plan.error_base.with({"error": {"stage": "configuration", "message": plan.config_error}}).encode_json(),
+            "events": [{"retry": true}],
             "want_more": true,
           }
         )
@@ -359,12 +373,13 @@ program: |-
                           "want_more": true,
                         }
                       )
-                    : (reply.next_page_url != "" && !reply.next_page_url.has_prefix(settings.api_url)) ?
+                    : (reply.next_page_url != "" && !reply.next_page_url.has_prefix(settings.api_url + "/")) ?
                       // Never send the access token to a host other than the configured API URL.
                       state.with(
                         {
                           "fatal": "GitHub returned a next page URL that is outside the API URL. It was not followed.",
-                          "events": [{"message": plan.error_base.with({"error": {"stage": plan.stage, "message": "GitHub returned a next page URL that is outside the API URL. It was not followed."}}).encode_json()}],
+                          "fatal_doc": plan.error_base.with({"error": {"stage": plan.stage, "message": "GitHub returned a next page URL that is outside the API URL. It was not followed."}}).encode_json(),
+                          "events": [{"retry": true}],
                           "want_more": true,
                         }
                       )
@@ -468,7 +483,8 @@ program: |-
                 state.with(
                   {
                     "fatal": reply.problem_text,
-                    "events": [reply.error_event],
+                    "fatal_doc": reply.error_event.message,
+                    "events": [{"retry": true}],
                     "want_more": true,
                   }
                 )
@@ -527,9 +543,6 @@ program: |-
     )
   )
 tags:
-{{#if preserve_original_event}}
-  - preserve_original_event
-{{/if}}
 {{#each tags as |tag|}}
   - {{tag}}
 {{/each}}

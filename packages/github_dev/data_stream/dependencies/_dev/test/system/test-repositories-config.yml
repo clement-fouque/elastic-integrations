@@ -9,9 +9,11 @@ data_stream:
     repositories:
       - example-org/repo-alpha
       - example-org/repo-missing
+      - example-org/repo-missing-two
       - example-org/repo-root-only
     interval: 24h
     report_check_interval: 2s
-# Documents: 2 SBOMs (alpha, root-only) and 1 error (repo-missing does not exist).
+# Documents: 2 SBOMs (alpha, root-only) and 2 errors (two repositories do not exist).
+# Each failed repository has its own error document.
 assert:
-  hit_count: 3
+  hit_count: 4

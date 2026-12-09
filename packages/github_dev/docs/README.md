@@ -12,7 +12,6 @@ This package is a temporary development package. The `dependencies` data stream 
 
 * GitHub.com (`https://api.github.com`) is the only tested target.
 * GitHub Enterprise Server is not supported. No published version of it has the asynchronous SBOM endpoints that this integration needs.
-* GitHub Enterprise Cloud with data residency (`ghe.com`) was not tested. The API URL can be changed, but support is not claimed.
 * Elastic Agent 9.5.7 or later on the 9.5 line, or 9.6.0 or later. Earlier versions of Elastic Agent cannot download the SBOM report, because they fail when they follow the redirect to the download location.
 
 ### How it works
@@ -108,7 +107,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 
 1. In Kibana, go to **Management > Integrations** and add the **GitHub (development)** integration.
 2. Enter the **Access token**.
-3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, the integration writes an error document and stops.
+3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, or if you set **Include repositories** or **Exclude repositories** together with **Repositories**, the integration writes one error document with the type `configuration` and stops. Values of zero for the report settings and a page size outside 1 to 100 are rejected in the same way.
    * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. A repository in both lists is excluded.
    * **Repositories**: a list of `owner/repository` names.
 4. Optionally change the other settings:
@@ -133,7 +132,7 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 - No data after the integration was added: a sweep of many repositories takes time. GitHub allows about 100 report requests per minute, and every report needs at least one more request from a budget of 5,000 per hour. A sweep of 6,000 repositories takes more than an hour.
 - `generate_report` error with status 404: GitHub answers 404 when the repository does not exist, when the token has no access to it, when the repository was renamed, or when the dependency graph is disabled for it. The integration does not make an extra request to tell these apart. Archived repositories and forks often return 404.
 - `fetch_report` error with status 404: the report does not exist or has expired.
-- Status 401 (`Bad credentials`): the token is invalid, revoked or expired. The integration writes one error document, and the input goes into a degraded state. It does not try the other repositories with a bad token.
+- Status 401 (`Bad credentials`): the token is invalid, revoked or expired. The integration writes exactly one error document, and the input goes into a degraded state. The next interval starts a new sweep. It does not try the other repositories with a bad token.
 - Status 403 that is not a rate limit: the token has no permission, or SAML single sign-on is not authorized for the token.
 - `report_timeout` error: GitHub did not finish the report within `Pending report timeout`. The repository is collected again in the next sweep.
 - Download errors on Elastic Agent older than 9.5.7 or 9.6.0 (`http: read on closed response body`): upgrade Elastic Agent.
@@ -213,6 +212,8 @@ The `dependencies` data stream provides SBOM documents and error documents, as d
 | data_stream.namespace | A user defined namespace. Namespaces are useful to allow grouping of data. Many users already organize their indices this way, and the data stream naming scheme now provides this best practice as a default. Many users will populate this field with `default`. If no value is used, it falls back to `default`. Beyond the Elasticsearch index naming criteria noted above, `namespace` value has the additional restrictions:   \* Must not contain `-`   \* No longer than 100 characters | constant_keyword |
 | data_stream.type | An overarching type for the data stream. Currently allowed values are "logs" and "metrics". We expect to also add "traces" and "synthetics" in the near future. | constant_keyword |
 | ecs.version | ECS version this event conforms to. `ecs.version` is a required field and must exist in all events. When querying across multiple indices -- which may conform to slightly different ECS versions -- this field lets integrations adjust to the schema version of the events. | keyword |
+| error.code | Error code describing the error. | keyword |
+| error.id | Unique identifier for the error. | keyword |
 | error.message | Error message. | match_only_text |
 | error.type | The type of the error, for example the class name of the exception. | keyword |
 | event.category | This is one of four ECS Categorization Fields, and indicates the second level in the ECS category hierarchy. `event.category` represents the "big buckets" of ECS categories. For example, filtering on `event.category:process` yields all events relating to process activity. This field is closely related to `event.type`, which is used as a subcategory. This field is an array. This will allow proper categorization of some events that fall in multiple categories. | keyword |

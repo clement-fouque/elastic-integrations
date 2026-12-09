@@ -41,6 +41,7 @@ processors:
   - fingerprint:
       fields:
         - json.repository.id
+        - json.repository.full_name
         - json.error.stage
         - json.sweep_started_at
       target_field: _id
@@ -113,11 +114,15 @@ processors:
       if: ctx.json?.record_type != null
 
   # Error documents
-  - rename:
-      field: json.error.message
-      tag: rename_error_message
-      target_field: error.message
-      ignore_missing: true
+  - set:
+      field: error.message
+      tag: set_error_message
+      copy_from: json.error.message
+      ignore_empty_value: true
+      if: ctx.json?.error?.message != null
+      description: >-
+        A document that stops the input also has `error.message` from the input.
+        The message of the error document replaces it.
   - rename:
       field: json.error.stage
       tag: rename_error_stage
@@ -234,6 +239,15 @@ processors:
       field: json
       tag: remove_json
       ignore_missing: true
+
+  - remove:
+      field: event.original
+      tag: remove_event_original
+      ignore_missing: true
+      if: ctx.tags == null || !ctx.tags.contains('preserve_original_event')
+      description: >-
+        The SBOM is stored as received in `github_dev.dependencies.sbom`. Keeping `event.original` would store
+        every SBOM twice. This is the last processor, so a pipeline failure keeps the original.
 
 on_failure:
   - append:
