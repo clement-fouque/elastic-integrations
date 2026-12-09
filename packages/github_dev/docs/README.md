@@ -114,7 +114,7 @@ The package installs the dashboard **[Logs GitHub Dev] Dependency inventory**. I
 * Packages: repositories by package ecosystem (`package.type`), repositories by package license, the most used packages, and the repositories with the most packages.
 * Package search: a table of repositories, filtered by the **Package at version (name@version)** control, which uses `github_dev.dependencies.snapshot.package_name_versions`.
 
-The controls filter by repository, package ecosystem, package license and package at a version. Each sweep adds one document per repository, and there is no "latest only" view. The dashboard opens with a time range of one day, which is one sweep with the default interval of 24 hours. With a longer time range, a repository is counted once for each sweep in the range.
+The package panels (ecosystem, license and most used packages) group by package values and can be slow over many repositories and many sweeps. Use them with the default time range of one day. The controls filter by repository, package ecosystem, package license and package at a version. Each sweep adds one document per repository, and there is no "latest only" view. The dashboard opens with a time range of one day, which is one sweep with the default interval of 24 hours. With a longer time range, a repository is counted once for each sweep in the range.
 
 ## What do I need to use this integration?
 
@@ -340,22 +340,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "9641ee3d-6a55-47cb-b31e-7cb558aeec76",
-        "id": "e2a4065b-875a-4e7e-8c61-2da2432d4216",
-        "name": "elastic-agent-77580",
+        "ephemeral_id": "94813ec8-454f-4717-892b-df3a71224396",
+        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
+        "name": "elastic-agent-92185",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "77553",
+        "namespace": "91815",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "e2a4065b-875a-4e7e-8c61-2da2432d4216",
+        "id": "ce265849-e9d2-48ec-9441-e02ec39118bf",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -364,9 +364,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T16:51:16.260Z",
+        "created": "2026-12-09T17:02:58.167Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T16:51:27Z",
+        "ingested": "2026-12-09T17:03:09Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -498,9 +498,9 @@ An example event for `dependencies` looks as following:
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T16:51:14.000Z"
+                "requested_at": "2026-12-09T17:02:56.000Z"
             },
-            "sweep_started_at": "2026-12-09T16:51:14.249Z"
+            "sweep_started_at": "2026-12-09T17:02:56.155Z"
         }
     },
     "input": {

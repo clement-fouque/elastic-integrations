@@ -907,6 +907,21 @@
                                 "licenseConcluded": "MIT",
                                 "name": "duplicate-dependency",
                                 "versionInfo": "1.0.0"
+                            },
+                            {
+                                "SPDXID": "SPDXRef-maven-upper-12",
+                                "downloadLocation": "NOASSERTION",
+                                "externalRefs": [
+                                    {
+                                        "referenceCategory": "PACKAGE-MANAGER",
+                                        "referenceLocator": "PKG:Maven/org.example/upper-purl@1.0.0",
+                                        "referenceType": "purl"
+                                    }
+                                ],
+                                "filesAnalyzed": false,
+                                "licenseConcluded": "Apache-2.0",
+                                "name": "org.example:upper-purl",
+                                "versionInfo": "1.0.0"
                             }
                         ],
                         "relationships": [
@@ -964,12 +979,17 @@
                                 "relatedSpdxElement": "SPDXRef-npm-dup-11",
                                 "relationshipType": "DEPENDS_ON",
                                 "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
+                            },
+                            {
+                                "relatedSpdxElement": "SPDXRef-maven-upper-12",
+                                "relationshipType": "DEPENDS_ON",
+                                "spdxElementId": "SPDXRef-github-example-org-repo-edge-main-a1b2c3"
                             }
                         ],
                         "spdxVersion": "SPDX-2.3"
                     },
                     "snapshot": {
-                        "package_count": 12,
+                        "package_count": 13,
                         "package_name_versions": [
                             "com.github.example-org/repo-edge@main",
                             "declared-only@1.0.0",
@@ -980,9 +1000,10 @@
                             "@scope/pkg@1.0.0",
                             "actions/checkout@v4",
                             "no-purl@1.0.0",
-                            "duplicate-dependency@1.0.0"
+                            "duplicate-dependency@1.0.0",
+                            "org.example:upper-purl@1.0.0"
                         ],
-                        "relationship_count": 11,
+                        "relationship_count": 12,
                         "report_id": "11111111-2222-4333-8444-000000001012",
                         "requested_at": "2026-12-09T08:59:58.000Z"
                     },
@@ -1010,7 +1031,8 @@
                     "@scope/pkg",
                     "actions/checkout",
                     "no-purl",
-                    "duplicate-dependency"
+                    "duplicate-dependency",
+                    "org.example:upper-purl"
                 ],
                 "type": [
                     "github",
@@ -1018,7 +1040,8 @@
                     "pypi",
                     "gem",
                     "golang",
-                    "githubactions"
+                    "githubactions",
+                    "maven"
                 ],
                 "version": [
                     "main",

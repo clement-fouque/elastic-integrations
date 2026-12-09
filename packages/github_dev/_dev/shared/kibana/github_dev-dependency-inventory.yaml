@@ -19,27 +19,21 @@ dashboards:
     controls:
       - type: options
         label: Repository
-        data_view: logs-github_dev.dependencies-*
+        data_view: logs-*
         field: github_dev.dependencies.repository.full_name
       - type: options
         label: Package ecosystem
-        data_view: logs-github_dev.dependencies-*
+        data_view: logs-*
         field: package.type
       - type: options
         label: Package license
-        data_view: logs-github_dev.dependencies-*
+        data_view: logs-*
         field: package.license
       - type: options
         label: Package at version (name@version)
-        data_view: logs-github_dev.dependencies-*
+        data_view: logs-*
         field: github_dev.dependencies.snapshot.package_name_versions
     panels:
-      - hide_title: true
-        size: {w: 48, h: 5}
-        markdown:
-          content: |
-            Each collection sweep stores one new SBOM document per repository, and there is no "latest only" view. The time range decides which sweeps are counted: with one day, you see one sweep. A longer range counts the same repository once per sweep.
-            To find a package at a version, use the **Package at version (name@version)** control. Do not combine the package name and version from other fields, because they do not keep the pairing.
       - title: Collection overview
         size: {w: 48, h: 1}
         section:
@@ -135,6 +129,12 @@ dashboards:
                   format:
                     type: number
                     decimals: 0
+            - hide_title: true
+              size: {w: 48, h: 5}
+              markdown:
+                content: |
+                  Each collection sweep stores one new SBOM document per repository, and there is no "latest only" view. The time range decides which sweeps are counted: with one day, you see one sweep. A longer range counts the same repository once per sweep.
+                  To find a package at a version, use the **Package at version (name@version)** control. Do not combine the package name and version from other fields, because they do not keep the pairing.
             - title: Collection sweeps
               size: {w: 48, h: 10}
               esql:
@@ -209,7 +209,7 @@ dashboards:
               size: {w: 48, h: 3}
               markdown:
                 content: |
-                  The charts count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The slices add up to more than the number of repositories.
+                  The charts count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. They group by package, which can be slow over many repositories and many sweeps, so use them with the default one day time range. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The slices add up to more than the number of repositories.
             - title: Repositories by package ecosystem (a repository counts in every ecosystem it uses)
               size: {w: 16, h: 12}
               esql:
