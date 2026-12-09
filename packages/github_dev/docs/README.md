@@ -88,6 +88,8 @@ Elastic Managed integrations are only supported on Elastic Cloud Serverless and 
 
 For more information, refer to [Elastic Managed integrations](https://www.elastic.co/docs/manage-data/ingest/managed-integrations/managed-integrations) and the [Elastic Managed integrations FAQ](https://www.elastic.co/docs/manage-data/ingest/managed-integrations/managed-integrations-faq).
 
+Elastic Managed deployment works only where the managed Elastic Agent is version 9.5.7 or later on the 9.5 line, or 9.6.0 or later.
+
 ### Agent-based installation
 
 Elastic Agent must be installed. For more details, check the Elastic Agent [installation instructions](docs-content://reference/fleet/install-elastic-agents.md). You can install only one Elastic Agent per host.
@@ -109,7 +111,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 2. Enter the **Access token**.
 3. Select the repositories in one of two ways. Set exactly one of them. If you set both or none, or if you set **Include repositories** or **Exclude repositories** together with **Repositories**, the integration writes one error document with the type `configuration` and stops. Values of zero for the report settings and a page size outside 1 to 100 are rejected in the same way.
    * **Organization**: collects every repository that the organization owns and the token can access, including archived repositories and forks that the organization owns. Forks owned by other accounts are never collected. Optionally set **Include repositories** and **Exclude repositories** with exact repository names, without the owner. A repository in both lists is excluded.
-   * **Repositories**: a list of `owner/repository` names.
+   * **Repositories**: a list of `owner/repository` names. An entry without an owner is a configuration error.
 4. Optionally change the other settings:
 
 | Setting | Default | Meaning |
@@ -142,6 +144,7 @@ After the first sweep, open Discover and select the `logs-github_dev.dependencie
 
 * Output size: one document has about the size of its SBOM. Small repositories give a few KB, a repository with 4,000 packages about 3 MB, and the largest SBOM seen (28,000 packages, 248,000 relationships) about 72 MB. For 5,600 repositories, expect roughly 0.5 to 1.6 GB of JSON per sweep.
 * Large documents: Elasticsearch accepts a request of at most `http.max_content_length` bytes, 100 MB by default. A bulk request with two very large SBOMs, or one SBOM above this size, is rejected by Elasticsearch. The failure is visible in the Elastic Agent output logs and not as a document in the data stream. The integration has no workaround. On self-managed Elasticsearch and Elastic Cloud Hosted, increase the static setting `http.max_content_length` in `elasticsearch.yml` (or in the user settings on Elastic Cloud Hosted). On Elastic Cloud Serverless, Elastic manages node-level settings, so you cannot change it. Contact Elastic support if you reach this limit.
+* Run limit: one run of the input can make at most 100,000 evaluation steps. A step is one API request or one wait. A sweep needs about 3 steps per repository (one to request the report, one or two to check it) plus about 60 steps for listing 6,000 repositories and a few waits for rate limits, so about 18,000 steps for 6,000 repositories. If a sweep still reaches the limit, the run ends, the saved progress is kept, and the rest of the sweep continues at the next interval. Reports that stay pending for a long time use more steps, one per check.
 * Memory: Elastic Agent holds the downloaded report and its decoded form in memory while it handles one repository. The largest report seen was 72 MB.
 * Retention: every sweep stores a new snapshot of every repository. The data stream keeps 30 days of data by default, using an ILM policy on stacks with ILM and a data stream lifecycle on Serverless. Change the retention to match your needs. The `_id` of a document is built from the repository ID and the report namespace, so the same report delivered twice is stored once.
 * GitHub rate limits: the token shares the `core` rate limit (5,000 requests per hour) with other users of the same token. Other GitHub data streams that use the same token reduce the budget.
@@ -286,22 +289,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "1b02cc84-deb9-4f79-8194-ca4d0052a855",
-        "id": "a681757d-4ed4-44e2-b720-765f3ce83714",
-        "name": "elastic-agent-44271",
+        "ephemeral_id": "e08429a5-cecb-4ec4-a4d9-35325643f0f7",
+        "id": "8102eb09-dc24-4b4c-aa51-2a1d3b1dead8",
+        "name": "elastic-agent-46872",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github_dev.dependencies",
-        "namespace": "50215",
+        "namespace": "44430",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "a681757d-4ed4-44e2-b720-765f3ce83714",
+        "id": "8102eb09-dc24-4b4c-aa51-2a1d3b1dead8",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -310,9 +313,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T11:45:13.958Z",
+        "created": "2026-12-09T12:15:25.976Z",
         "dataset": "github_dev.dependencies",
-        "ingested": "2026-12-09T11:45:25Z",
+        "ingested": "2026-12-09T12:15:37Z",
         "kind": "asset",
         "module": "github_dev",
         "outcome": "success",
@@ -444,9 +447,9 @@ An example event for `dependencies` looks as following:
                 ],
                 "relationship_count": 4,
                 "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T11:45:11.000Z"
+                "requested_at": "2026-12-09T12:15:23.000Z"
             },
-            "sweep_started_at": "2026-12-09T11:45:11.948Z"
+            "sweep_started_at": "2026-12-09T12:15:23.970Z"
         }
     },
     "input": {

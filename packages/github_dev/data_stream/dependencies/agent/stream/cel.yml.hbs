@@ -105,6 +105,8 @@ program: |-
       // Empty when the settings are valid, otherwise the message of the configuration error.
       "config_error": (settings.owner != "") == (size(settings.listed_repositories) > 0) ?
         "Invalid repository selection: set either Organization or Repositories, not both and not neither."
+      : (settings.owner == "" && settings.listed_repositories.exists(name, name.split("/").size() != 2 || name.split("/")[0] == "" || name.split("/")[1] == "")) ?
+        "Each entry of Repositories must have the form owner/repository, for example example-org/example-repo."
       : (settings.owner == "" && (size(settings.include_names) > 0 || size(settings.exclude_names) > 0)) ?
         "Include repositories and Exclude repositories can only be used with Organization."
       : (settings.max_pending_reports < 1) ? "Maximum pending reports must be at least 1."
@@ -224,6 +226,7 @@ program: |-
         state.with(
           {
             "pending": settings.pending.drop([plan.expired_report.report_id]),
+            "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.expired_report.report_id])},
             "events": [{"message": plan.error_base.with({"repository": plan.expired_report.repository, "error": {"stage": "report_timeout", "message": "The SBOM report was still not ready after " + string(settings.report_timeout_seconds) + " seconds. The report was dropped."}}).encode_json()}],
             "want_more": true,
           }
@@ -453,6 +456,7 @@ program: |-
                   state.with(
                     {
                       "pending": settings.pending.drop([plan.report.report_id]),
+                      "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.report.report_id])},
                       "resume_after": reply.pause_until,
                       "events": [
                         {
@@ -523,6 +527,7 @@ program: |-
                 state.with(
                   {
                     "pending": settings.pending.drop([plan.report.report_id]),
+                    "cursor": {"sweep": {"started_at": plan.sweep_started_at, "started_count": settings.started_count}, "pending": settings.pending.drop([plan.report.report_id])},
                     "events": [reply.error_event],
                     "want_more": true,
                   }
