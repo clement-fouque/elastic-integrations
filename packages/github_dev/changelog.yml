@@ -1,6 +1,0 @@
-# newer versions go on top
-- version: "0.1.0"
-  changes:
-    - description: Add the dependencies data stream. It collects one SPDX SBOM per GitHub repository from the GitHub dependency graph. The documents have the ECS package fields (package.name, package.version, package.type, package.license), the package has a dashboard, and an SBOM over the Elasticsearch object-array limit (50,000 objects in arrays) is reported with an error document (error.type sbom_too_large). Archived repositories are skipped by default (Include archived repositories turns them on); an archived repository in the Repositories list gets one error document (error.type repository_archived).
-      type: enhancement
-      link: https://github.com/elastic/integrations/pull/99999 # FIXME Replace with the real PR link
