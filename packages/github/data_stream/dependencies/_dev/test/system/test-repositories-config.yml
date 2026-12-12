@@ -1,5 +1,6 @@
 wait_for_data_timeout: 1m
 input: cel
+deployer: docker
 service: github-dependencies-repositories
 vars: ~
 data_stream:
