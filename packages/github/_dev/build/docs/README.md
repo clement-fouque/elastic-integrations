@@ -334,6 +334,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 - [REST API endpoints for software bill of materials (SBOM)](https://docs.github.com/en/rest/dependency-graph/sboms)
 - [About the dependency graph](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependency-graph)
 - [Permissions required for fine-grained personal access tokens](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens)
+- [Rate limits for the REST API](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api)
 
 #### Set up steps in Kibana
 
@@ -480,6 +481,8 @@ The synchronous endpoint `GET /repos/{owner}/{repo}/dependency-graph/sbom` is de
 {{fields "dependencies"}}
 
 #### Dependencies sample event
+
+In the sample event below, Elasticsearch lists the values of an array of objects per field. The documents keep the array of objects as received.
 
 {{event "dependencies"}}
 
