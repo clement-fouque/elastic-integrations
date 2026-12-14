@@ -5,9 +5,9 @@
 #   repo-alpha: lodash 4.17.21 and express 4.18.2
 #   repo-beta:  lodash 3.10.1 and express 4.17.21 (name and version of different packages, a trap)
 #   repo-large: 10,052 packages (more than the 10,000 nested object limit), 50 without
-#               versionInfo, and lodash 4.17.21 as the last package.
+#               version_info, and lodash 4.17.21 as the last package.
 #
-# A search on sbom.packages.name and sbom.packages.versionInfo matches repo-beta by mistake.
+# A search on sbom.packages.name and sbom.packages.version_info matches repo-beta by mistake.
 # A search on snapshot.package_name_versions does not.
 
 [!external_stack] skip 'Skipping external stack test.'
@@ -58,7 +58,7 @@ exec jq -r '[.hits.hits[]._source.github.dependencies.repository.full_name] | so
 # The combined value matches only the repositories that have lodash 4.17.21.
 stdout '^example-org/repo-alpha,example-org/repo-large$'
 
-# A package without versionInfo has only its name as value.
+# A package without version_info has only its name as value.
 exec sh search.sh no_version_query.json ${DATA_STREAM_NAME}
 cp stdout no_version_result.json
 exec jq -r '[.hits.hits[]._source.github.dependencies.repository.full_name] | sort | join(",")' no_version_result.json
@@ -143,7 +143,7 @@ curl -s ${ELASTIC_PACKAGE_CA_CERT:+--cacert "$ELASTIC_PACKAGE_CA_CERT"} \
     "bool": {
       "filter": [
         {"term": {"github.dependencies.sbom.packages.name": "lodash"}},
-        {"term": {"github.dependencies.sbom.packages.versionInfo": "4.17.21"}}
+        {"term": {"github.dependencies.sbom.packages.version_info": "4.17.21"}}
       ]
     }
   }

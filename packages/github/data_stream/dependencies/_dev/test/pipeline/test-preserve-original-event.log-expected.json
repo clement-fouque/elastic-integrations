@@ -39,8 +39,7 @@
                         "visibility": "private"
                     },
                     "sbom": {
-                        "SPDXID": "SPDXRef-DOCUMENT",
-                        "creationInfo": {
+                        "creation_info": {
                             "created": "2026-12-09T09:00:03Z",
                             "creators": [
                                 "Tool: protobom-v0.0.0-example",
@@ -48,34 +47,35 @@
                                 "Tool: dependabot"
                             ]
                         },
-                        "dataLicense": "CC0-1.0",
-                        "documentNamespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000000008",
+                        "data_license": "CC0-1.0",
+                        "document_namespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-000000000008",
                         "name": "com.github.example-org/repo-root-only",
                         "packages": [
                             {
-                                "SPDXID": "SPDXRef-github-example-org-repo-root-only-main-a1b2c3",
-                                "downloadLocation": "git+https://github.example.com/example-org/repo-root-only",
-                                "externalRefs": [
+                                "download_location": "git+https://github.example.com/example-org/repo-root-only",
+                                "external_refs": [
                                     {
-                                        "referenceCategory": "PACKAGE-MANAGER",
-                                        "referenceLocator": "pkg:github/example-org/repo-root-only@main",
-                                        "referenceType": "purl"
+                                        "reference_category": "PACKAGE-MANAGER",
+                                        "reference_locator": "pkg:github/example-org/repo-root-only@main",
+                                        "reference_type": "purl"
                                     }
                                 ],
-                                "filesAnalyzed": false,
-                                "licenseDeclared": "Apache-2.0",
+                                "files_analyzed": false,
+                                "license_declared": "Apache-2.0",
                                 "name": "com.github.example-org/repo-root-only",
-                                "versionInfo": "main"
+                                "spdxid": "SPDXRef-github-example-org-repo-root-only-main-a1b2c3",
+                                "version_info": "main"
                             }
                         ],
                         "relationships": [
                             {
-                                "relatedSpdxElement": "SPDXRef-github-example-org-repo-root-only-main-a1b2c3",
-                                "relationshipType": "DESCRIBES",
-                                "spdxElementId": "SPDXRef-DOCUMENT"
+                                "related_spdx_element": "SPDXRef-github-example-org-repo-root-only-main-a1b2c3",
+                                "relationship_type": "DESCRIBES",
+                                "spdx_element_id": "SPDXRef-DOCUMENT"
                             }
                         ],
-                        "spdxVersion": "SPDX-2.3"
+                        "spdx_version": "SPDX-2.3",
+                        "spdxid": "SPDXRef-DOCUMENT"
                     },
                     "snapshot": {
                         "package_count": 1,

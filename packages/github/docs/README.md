@@ -1857,7 +1857,7 @@ The integration uses only the asynchronous SBOM report flow of the GitHub REST A
 2. For each repository it asks GitHub to generate an SBOM report.
 3. It checks the report every `Report check interval` (10 seconds by default) until GitHub says it is ready. Reports are usually ready within 10 seconds.
 4. It downloads the report from the temporary download location that GitHub gives. The access token is not sent to that location.
-5. It writes one document with the SBOM as received, plus the repository details and the report details.
+5. It writes one document with the SBOM, plus the repository details and the report details. The ingest pipeline converts the field names of the SBOM from camelCase to snake_case (`versionInfo` becomes `version_info`, `SPDXID` becomes `spdxid`, `spdxElementId` becomes `spdx_element_id`). The values are not changed.
 
 A full collection of all selected repositories is called a sweep. A new sweep starts every `Interval` (24 hours by default). Sweeps never overlap: if a sweep takes longer than the interval, the next sweep starts after it ends. The integration does not skip repositories that did not change. Every sweep stores a new snapshot of every selected repository.
 
@@ -1869,7 +1869,7 @@ When GitHub says that a rate limit is used up, the integration waits for the tim
 
 The `dependencies` data stream has two kinds of documents:
 
-* SBOM documents (`event.kind: asset`, `event.outcome: success`): one document per repository and sweep. The document holds the SBOM as received in `github.dependencies.sbom` (the `relationships` are stored but not searchable), details of the repository in `github.dependencies.repository`, and details of the report in `github.dependencies.snapshot`. A repository without dependencies still produces a document that holds only the entry for the repository itself.
+* SBOM documents (`event.kind: asset`, `event.outcome: success`): one document per repository and sweep. The document holds the SBOM in `github.dependencies.sbom`, with values as received and field names converted to snake_case, for example `version_info` and `license_concluded` (the `relationships` are stored but not searchable), details of the repository in `github.dependencies.repository`, and details of the report in `github.dependencies.snapshot`. A repository without dependencies still produces a document that holds only the entry for the repository itself.
 * Error documents (`event.kind: event`, `event.outcome: failure`): one document for each repository or report that could not be collected. `error.type` tells in which step the failure happened (`discover_repositories`, `get_repository`, `generate_report`, `fetch_report`, `report_timeout`, `sbom_too_large`, `repository_archived` or `configuration`). `error.message` explains the failure. `sbom_too_large` means that the SBOM has more objects in arrays than Elasticsearch accepts, see "Very large SBOMs". `repository_archived` means that a repository in **Repositories** is archived and **Include archived repositories** is off, so it was skipped. A failure is never written as an empty SBOM.
 
 #### Supported use cases
@@ -1880,9 +1880,9 @@ The `dependencies` data stream has two kinds of documents:
 
 #### Search for a package at a version
 
-Each SBOM document stores all packages of one repository as an array of objects. Elasticsearch flattens such an array. A search for the package name in `github.dependencies.sbom.packages.name` together with the version in `github.dependencies.sbom.packages.versionInfo` can therefore match a repository that has the name in one package and the version in another package.
+Each SBOM document stores all packages of one repository as an array of objects. Elasticsearch flattens such an array. A search for the package name in `github.dependencies.sbom.packages.name` together with the version in `github.dependencies.sbom.packages.version_info` can therefore match a repository that has the name in one package and the version in another package.
 
-To avoid this, every document has the field `github.dependencies.snapshot.package_name_versions`. It has one keyword value per package, built as `name@versionInfo`, for example `lodash@4.17.21`. When a package has no `versionInfo`, the value is only the package name. A search for one value always matches one package.
+To avoid this, every document has the field `github.dependencies.snapshot.package_name_versions`. It has one keyword value per package, built as `name@version_info`, for example `lodash@4.17.21`. When a package has no `version_info`, the value is only the package name. A search for one value always matches one package.
 
 KQL:
 
@@ -1903,11 +1903,11 @@ FROM logs-github.dependencies-*
 Each SBOM document also has the ECS fields `package.name`, `package.version`, `package.type` and `package.license`, so that the data works with ECS based searches, dashboards and rules. They are lists with the values of all dependencies of the repository:
 
 * `package.name`: the `name` of each package.
-* `package.version`: the `versionInfo` of each package.
+* `package.version`: the `version_info` of each package.
 * `package.type`: the package ecosystem, taken from the purl of the package (`npm`, `golang`, `maven`, `pypi`, `cargo`, `gem`, `nuget`, `composer`, `pub`, `githubactions`, and so on).
-* `package.license`: `licenseConcluded`, or `licenseDeclared` when there is no concluded license. The value `NOASSERTION` is left out.
+* `package.license`: `license_concluded`, or `license_declared` when there is no concluded license. The value `NOASSERTION` is left out.
 
-Every list has no duplicates and no empty values, so a repository with 200 packages of the same ecosystem has one `package.type` value. The root entry of the SBOM (the entry that the document `DESCRIBES`, which is the repository itself) is not a dependency, so it is not in these lists. It stays in `github.dependencies.sbom.packages`. `package.reference` is not set: GitHub does not give a URL for a dependency (`downloadLocation` is `NOASSERTION`), and a purl is not a URL.
+Every list has no duplicates and no empty values, so a repository with 200 packages of the same ecosystem has one `package.type` value. The root entry of the SBOM (the entry that the document `DESCRIBES`, which is the repository itself) is not a dependency, so it is not in these lists. It stays in `github.dependencies.sbom.packages`. `package.reference` is not set: GitHub does not give a URL for a dependency (`download_location` is `NOASSERTION`), and a purl is not a URL.
 
 The lists are independent of each other. The position of a name in `package.name` does not match the position of its version in `package.version`. **A search for a package name together with a version must use `github.dependencies.snapshot.package_name_versions`, not `package.name` and `package.version`**, otherwise it can match a repository that has the name and the version in different packages. Use `package.name`, `package.type` and `package.license` alone for questions such as "which repositories use a Go module" or "which repositories use a package with a GPL license".
 
@@ -1936,7 +1936,7 @@ Each sweep adds one document per repository, so count distinct repositories when
 
 Limits of this search:
 
-* `versionInfo` is what GitHub reports. It can be a range such as `^2.0.0`, or a branch name, and about 1% of the packages have no version. The values are only as exact as the data of GitHub.
+* `version_info` is what GitHub reports. It can be a range such as `^2.0.0`, or a branch name, and about 1% of the packages have no version. The values are only as exact as the data of GitHub.
 * Versions are text. You cannot search for "lodash below 4.17.21".
 * Packages are not stored as `nested` objects. A `nested` mapping would reject SBOMs with more than 10,000 packages by default, and ES|QL does not support it.
 
@@ -2036,11 +2036,11 @@ A few repositories have a very large SBOM. One document has about the size of it
 ##### The two limits
 
 * Indexing pressure: Elasticsearch limits the memory used by the indexing requests that are running. A document needs about 4.8 times its size in memory. A document of about 72 MB was rejected even when it was the only document in the request, with `es_rejected_execution_exception` ("rejected execution of primary operation ... max_primary_bytes=322122547"). On Serverless, the limit grows with the project (161 MB on a first run and 322 MB later) and you cannot change it. Elastic Agent does not retry the request. The rejection appears only in the Elastic Agent log. There is no document and no error document.
-* Object-array limit: the setting `index.mapping.array_objects.limit` (default 50,000) caps the number of objects in all arrays of one document. Every object that is an element of an array counts: the entries of `packages`, the `externalRefs` of every package, and the entries of `relationships`. In one test on Serverless, an SBOM with exactly 50,000 such objects was accepted and one with 50,001 was rejected. The count is the same when a field is not indexed (`enabled: false`), so `relationships` and `externalRefs` count even if they were not indexed. Arrays of strings do not count. A repository with about 12,900 packages (about 9.7 MB) went over the limit. Elasticsearch sends such a document to the data stream failure store (`logs-github.dependencies-<namespace>::failures`) with `document_parsing_exception` ("The total number of objects across all arrays in the document has exceeded the allowed limit of [50000]"), and the data stream gets no document. On Serverless you cannot change this setting. **The integration checks this limit itself**, see "SBOMs over the object-array limit" below.
+* Object-array limit: the setting `index.mapping.array_objects.limit` (default 50,000) caps the number of objects in all arrays of one document. Every object that is an element of an array counts: the entries of `packages`, the `external_refs` of every package, and the entries of `relationships`. In one test on Serverless, an SBOM with exactly 50,000 such objects was accepted and one with 50,001 was rejected. The count is the same when a field is not indexed (`enabled: false`), so `relationships` and `external_refs` count even if they were not indexed. Arrays of strings do not count. A repository with about 12,900 packages (about 9.7 MB) went over the limit. Elasticsearch sends such a document to the data stream failure store (`logs-github.dependencies-<namespace>::failures`) with `document_parsing_exception` ("The total number of objects across all arrays in the document has exceeded the allowed limit of [50000]"), and the data stream gets no document. On Serverless you cannot change this setting. **The integration checks this limit itself**, see "SBOMs over the object-array limit" below.
 
 ##### SBOMs over the object-array limit
 
-The integration counts the objects in arrays of every SBOM before it sends it. It counts the objects in every array at the top level of the SBOM and in the arrays inside the objects of those arrays (for example `packages`, `relationships` and the `externalRefs` of each package), so an array that GitHub adds to the SBOM later is counted too. Precisely: the count is the number of objects that are elements of a top-level array, plus the number of objects that are elements of an array that is a direct field of one of those objects. Arrays inside other objects (for example a field that is an object with an array) and deeper levels are not counted, because SPDX 2.3 has none. When the count is above `Maximum objects in arrays` (advanced setting, default 50,000), the integration writes an error document instead of the SBOM, so the repository is not lost silently. The error document has `event.kind: event`, `event.outcome: failure` and `error.type: sbom_too_large`. Its `error.message` says how many objects the SBOM has and which limit it is over. It has the repository, the sweep, the SBOM metadata (`spdxVersion`, `name`, `documentNamespace`, `creationInfo`) and the counts `github.dependencies.snapshot.package_count`, `relationship_count` and `array_object_count`. It does not have any array of the SBOM: every top-level field that is an array (`packages`, `relationships` and any other) is left out, and the other fields are kept. A repository has one document in a sweep: either the SBOM or this error document. The SBOM documents also have `array_object_count`, so you can see which repositories are close to the limit.
+The integration counts the objects in arrays of every SBOM before it sends it. It counts the objects in every array at the top level of the SBOM and in the arrays inside the objects of those arrays (for example `packages`, `relationships` and the `external_refs` of each package), so an array that GitHub adds to the SBOM later is counted too. Precisely: the count is the number of objects that are elements of a top-level array, plus the number of objects that are elements of an array that is a direct field of one of those objects. Arrays inside other objects (for example a field that is an object with an array) and deeper levels are not counted, because SPDX 2.3 has none. When the count is above `Maximum objects in arrays` (advanced setting, default 50,000), the integration writes an error document instead of the SBOM, so the repository is not lost silently. The error document has `event.kind: event`, `event.outcome: failure` and `error.type: sbom_too_large`. Its `error.message` says how many objects the SBOM has and which limit it is over. It has the repository, the sweep, the SBOM metadata (`spdx_version`, `name`, `document_namespace`, `creation_info`) and the counts `github.dependencies.snapshot.package_count`, `relationship_count` and `array_object_count`. It does not have any array of the SBOM: every top-level field that is an array (`packages`, `relationships` and any other) is left out, and the other fields are kept. A repository has one document in a sweep: either the SBOM or this error document. The SBOM documents also have `array_object_count`, so you can see which repositories are close to the limit.
 
 To find these repositories, search for `error.type: sbom_too_large`, or use the errors table of the dashboard.
 
@@ -2051,7 +2051,7 @@ To find these repositories, search for `error.type: sbom_too_large`, or use the 
 
 ##### `relationships` is stored but not searchable
 
-`github.dependencies.sbom.relationships` is stored in the document source as received, but it is not indexed (`enabled: false`). You can see it in the document view of Discover, but you cannot search it, and ES|QL cannot return it (it comes back as `null`). You cannot aggregate on its fields either, for example `relationshipType`. The number of entries is in `github.dependencies.snapshot.relationship_count`. The package search does not need relationships. Not indexing them saves index size and mapping work, but it does not lower the object count for the limit above.
+`github.dependencies.sbom.relationships` is stored in the document source (with snake_case field names), but it is not indexed (`enabled: false`). You can see it in the document view of Discover, but you cannot search it, and ES|QL cannot return it (it comes back as `null`). You cannot aggregate on its fields either, for example `relationship_type`. The number of entries is in `github.dependencies.snapshot.relationship_count`. The package search does not need relationships. Not indexing them saves index size and mapping work, but it does not lower the object count for the limit above.
 
 ##### Documents lost together with a large one
 
@@ -2159,30 +2159,30 @@ The synchronous endpoint `GET /repos/{owner}/{repo}/dependency-graph/sbom` is de
 | github.dependencies.repository.private | Whether the repository is private. | boolean |
 | github.dependencies.repository.pushed_at | Time of the last push to the repository. | date |
 | github.dependencies.repository.visibility | Repository visibility, `public`, `private` or `internal`. | keyword |
-| github.dependencies.sbom.SPDXID | SPDX ID of the document. | keyword |
 | github.dependencies.sbom.comment | Comment from GitHub, for example that exact versions could not be resolved for some packages. | match_only_text |
-| github.dependencies.sbom.creationInfo.created | Time when GitHub generated the SBOM. | date |
-| github.dependencies.sbom.creationInfo.creators | Tools that created the SBOM. | keyword |
-| github.dependencies.sbom.dataLicense | License of the SBOM document itself. | keyword |
-| github.dependencies.sbom.documentNamespace | URI that is new for every generated SBOM. | keyword |
+| github.dependencies.sbom.creation_info.created | Time when GitHub generated the SBOM. | date |
+| github.dependencies.sbom.creation_info.creators | Tools that created the SBOM. | keyword |
+| github.dependencies.sbom.data_license | License of the SBOM document itself. | keyword |
+| github.dependencies.sbom.document_namespace | URI that is new for every generated SBOM. | keyword |
 | github.dependencies.sbom.name | Name of the SBOM, as `com.github.\<owner\>/\<repository\>`. | keyword |
-| github.dependencies.sbom.packages.SPDXID | SPDX ID of the package entry. | keyword |
-| github.dependencies.sbom.packages.copyrightText | Copyright text as received. It can contain names and email addresses of copyright holders. | match_only_text |
-| github.dependencies.sbom.packages.downloadLocation | Download location. It is `NOASSERTION` for dependencies. | keyword |
-| github.dependencies.sbom.packages.externalRefs.referenceCategory | Category of the reference, `PACKAGE-MANAGER`. | keyword |
-| github.dependencies.sbom.packages.externalRefs.referenceLocator | Package URL (purl) of the package. | keyword |
-| github.dependencies.sbom.packages.externalRefs.referenceType | Type of the reference, `purl`. | keyword |
-| github.dependencies.sbom.packages.filesAnalyzed | Whether files of the package were analyzed. | boolean |
-| github.dependencies.sbom.packages.licenseConcluded | SPDX license expression concluded for the package. | keyword |
-| github.dependencies.sbom.packages.licenseDeclared | SPDX license expression declared by the package. Only the root entry has it. | keyword |
+| github.dependencies.sbom.packages.copyright_text | Copyright text as received. It can contain names and email addresses of copyright holders. | match_only_text |
+| github.dependencies.sbom.packages.download_location | Download location. It is `NOASSERTION` for dependencies. | keyword |
+| github.dependencies.sbom.packages.external_refs.reference_category | Category of the reference, `PACKAGE-MANAGER`. | keyword |
+| github.dependencies.sbom.packages.external_refs.reference_locator | Package URL (purl) of the package. | keyword |
+| github.dependencies.sbom.packages.external_refs.reference_type | Type of the reference, `purl`. | keyword |
+| github.dependencies.sbom.packages.files_analyzed | Whether files of the package were analyzed. | boolean |
+| github.dependencies.sbom.packages.license_concluded | SPDX license expression concluded for the package. | keyword |
+| github.dependencies.sbom.packages.license_declared | SPDX license expression declared by the package. Only the root entry has it. | keyword |
 | github.dependencies.sbom.packages.name | Package name. | keyword |
+| github.dependencies.sbom.packages.spdxid | SPDX ID of the package entry. | keyword |
 | github.dependencies.sbom.packages.supplier | Supplier of the package, if GitHub provides it. | keyword |
-| github.dependencies.sbom.packages.versionInfo | Version, version range or branch name. It can be missing. | keyword |
-| github.dependencies.sbom.relationships | Relationships between the entries of `packages` as received, each with `spdxElementId`, `relatedSpdxElement` and `relationshipType` (`DESCRIBES` or `DEPENDS_ON`). It can contain duplicates. It is kept in the document source but is not indexed, so it cannot be searched or used in aggregations. Use `snapshot.relationship_count` for the number of entries. | object |
-| github.dependencies.sbom.spdxVersion | SPDX version, for example `SPDX-2.3`. | keyword |
-| github.dependencies.snapshot.array_object_count | Number of objects in arrays of the SBOM: every object in the top-level arrays and in the arrays directly inside those objects, for example `packages`, their `externalRefs` and `relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document. | long |
+| github.dependencies.sbom.packages.version_info | Version, version range or branch name. It can be missing. | keyword |
+| github.dependencies.sbom.relationships | Relationships between the entries of `packages`, each with `spdx_element_id`, `related_spdx_element` and `relationship_type` (`DESCRIBES` or `DEPENDS_ON`). It can contain duplicates. It is kept in the document source but is not indexed, so it cannot be searched or used in aggregations. Use `snapshot.relationship_count` for the number of entries. | object |
+| github.dependencies.sbom.spdx_version | SPDX version, for example `SPDX-2.3`. | keyword |
+| github.dependencies.sbom.spdxid | SPDX ID of the document. | keyword |
+| github.dependencies.snapshot.array_object_count | Number of objects in arrays of the SBOM: every object in the top-level arrays and in the arrays directly inside those objects, for example `packages`, their `external_refs` and `relationships`. Elasticsearch compares this number with `index.mapping.array_objects.limit` (default 50,000). It is also set on an `sbom_too_large` error document. | long |
 | github.dependencies.snapshot.package_count | Number of entries in the `packages` array of the SBOM. It includes the entry for the repository itself. On an `sbom_too_large` error document the SBOM arrays are not stored, and this field still has the number. | long |
-| github.dependencies.snapshot.package_name_versions | One value per package, built as `name@versionInfo`, for example `lodash@4.17.21`. When the package has no `versionInfo`, the value is only the `name`. Duplicates are removed. Search for one value of this field to find the repositories that contain a package at a version. The value always comes from one package. A search for `sbom.packages.name` and `sbom.packages.versionInfo` can match a name from one package and a version from another package. | keyword |
+| github.dependencies.snapshot.package_name_versions | One value per package, built as `name@version_info`, for example `lodash@4.17.21`. When the package has no `version_info`, the value is only the `name`. Duplicates are removed. Search for one value of this field to find the repositories that contain a package at a version. The value always comes from one package. A search for `sbom.packages.name` and `sbom.packages.version_info` can match a name from one package and a version from another package. | keyword |
 | github.dependencies.snapshot.relationship_count | Number of entries in the `relationships` array of the SBOM. | long |
 | github.dependencies.snapshot.report_id | ID of the SBOM report that GitHub generated for this collection. | keyword |
 | github.dependencies.snapshot.requested_at | Time when the report was requested. | date |
@@ -2210,22 +2210,22 @@ An example event for `dependencies` looks as following:
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "5828afcb-fe54-4d9c-9517-4ccd0426cdc3",
-        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
-        "name": "elastic-agent-24749",
+        "ephemeral_id": "6e590c18-54a3-4c1d-b739-6059893955e5",
+        "id": "1d53a426-922e-4e1d-8850-cc11d57e8e96",
+        "name": "elastic-agent-44524",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github.dependencies",
-        "namespace": "58625",
+        "namespace": "81455",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
+        "id": "1d53a426-922e-4e1d-8850-cc11d57e8e96",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -2234,9 +2234,9 @@ An example event for `dependencies` looks as following:
         "category": [
             "package"
         ],
-        "created": "2026-12-09T19:52:26.841Z",
+        "created": "2026-12-13T23:36:07.860Z",
         "dataset": "github.dependencies",
-        "ingested": "2026-12-09T19:52:37Z",
+        "ingested": "2026-12-13T23:36:14Z",
         "kind": "asset",
         "module": "github",
         "outcome": "success",
@@ -2266,8 +2266,7 @@ An example event for `dependencies` looks as following:
                 "visibility": "private"
             },
             "sbom": {
-                "SPDXID": "SPDXRef-DOCUMENT",
-                "creationInfo": {
+                "creation_info": {
                     "created": "2026-12-09T09:00:01.000Z",
                     "creators": [
                         "Tool: protobom-v0.0.0-example",
@@ -2275,68 +2274,69 @@ An example event for `dependencies` looks as following:
                         "Tool: dependabot"
                     ]
                 },
-                "dataLicense": "CC0-1.0",
-                "documentNamespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-642480356421",
+                "data_license": "CC0-1.0",
+                "document_namespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-642480356421",
                 "name": "com.github.example-org/repo-alpha",
                 "packages": {
-                    "SPDXID": [
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-npm-lodash-4.17.21-000001",
-                        "SPDXRef-npm-express-4.18.2-000002",
-                        "SPDXRef-cargo-internal-lib-none-000003"
-                    ],
-                    "copyrightText": "Copyright (c) Example Authors",
-                    "downloadLocation": [
+                    "copyright_text": "Copyright (c) Example Authors",
+                    "download_location": [
                         "git+https://github.example.com/example-org/repo-alpha",
                         "NOASSERTION",
                         "NOASSERTION",
                         "NOASSERTION"
                     ],
-                    "externalRefs": {
-                        "referenceCategory": [
+                    "external_refs": {
+                        "reference_category": [
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER"
                         ],
-                        "referenceLocator": [
+                        "reference_locator": [
                             "pkg:github/example-org/repo-alpha@main",
                             "pkg:npm/lodash@4.17.21",
                             "pkg:npm/express@4.18.2",
                             "pkg:cargo/internal-lib"
                         ],
-                        "referenceType": [
+                        "reference_type": [
                             "purl",
                             "purl",
                             "purl",
                             "purl"
                         ]
                     },
-                    "filesAnalyzed": [
+                    "files_analyzed": [
                         false,
                         false,
                         false,
                         false
                     ],
-                    "licenseConcluded": [
+                    "license_concluded": [
                         "MIT",
                         "Apache-2.0",
                         "MIT"
                     ],
-                    "licenseDeclared": "Apache-2.0",
+                    "license_declared": "Apache-2.0",
                     "name": [
                         "com.github.example-org/repo-alpha",
                         "lodash",
                         "express",
                         "internal-lib"
                     ],
-                    "versionInfo": [
+                    "spdxid": [
+                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
+                        "SPDXRef-npm-lodash-4.17.21-000001",
+                        "SPDXRef-npm-express-4.18.2-000002",
+                        "SPDXRef-cargo-internal-lib-none-000003"
+                    ],
+                    "version_info": [
                         "main",
                         "4.17.21",
                         "4.18.2"
                     ]
                 },
-                "spdxVersion": "SPDX-2.3"
+                "spdx_version": "SPDX-2.3",
+                "spdxid": "SPDXRef-DOCUMENT"
             },
             "snapshot": {
                 "array_object_count": 12,
@@ -2348,10 +2348,10 @@ An example event for `dependencies` looks as following:
                     "internal-lib"
                 ],
                 "relationship_count": 4,
-                "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T19:52:24.000Z"
+                "report_id": "11111111-2222-4333-8444-000000000001",
+                "requested_at": "2026-12-13T23:36:03.000Z"
             },
-            "sweep_started_at": "2026-12-09T19:52:24.831Z"
+            "sweep_started_at": "2026-12-13T23:36:00.642Z"
         }
     },
     "input": {

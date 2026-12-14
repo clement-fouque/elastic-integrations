@@ -1,22 +1,22 @@
 {
     "@timestamp": "2026-12-09T09:00:01.000Z",
     "agent": {
-        "ephemeral_id": "5828afcb-fe54-4d9c-9517-4ccd0426cdc3",
-        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
-        "name": "elastic-agent-24749",
+        "ephemeral_id": "6e590c18-54a3-4c1d-b739-6059893955e5",
+        "id": "1d53a426-922e-4e1d-8850-cc11d57e8e96",
+        "name": "elastic-agent-44524",
         "type": "filebeat",
         "version": "9.6.0"
     },
     "data_stream": {
         "dataset": "github.dependencies",
-        "namespace": "58625",
+        "namespace": "81455",
         "type": "logs"
     },
     "ecs": {
         "version": "9.5.0"
     },
     "elastic_agent": {
-        "id": "0255d56f-e3ff-476d-904a-f756155fdf57",
+        "id": "1d53a426-922e-4e1d-8850-cc11d57e8e96",
         "snapshot": false,
         "version": "9.6.0"
     },
@@ -25,9 +25,9 @@
         "category": [
             "package"
         ],
-        "created": "2026-12-09T19:52:26.841Z",
+        "created": "2026-12-13T23:36:07.860Z",
         "dataset": "github.dependencies",
-        "ingested": "2026-12-09T19:52:37Z",
+        "ingested": "2026-12-13T23:36:14Z",
         "kind": "asset",
         "module": "github",
         "outcome": "success",
@@ -57,8 +57,7 @@
                 "visibility": "private"
             },
             "sbom": {
-                "SPDXID": "SPDXRef-DOCUMENT",
-                "creationInfo": {
+                "creation_info": {
                     "created": "2026-12-09T09:00:01.000Z",
                     "creators": [
                         "Tool: protobom-v0.0.0-example",
@@ -66,68 +65,69 @@
                         "Tool: dependabot"
                     ]
                 },
-                "dataLicense": "CC0-1.0",
-                "documentNamespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-642480356421",
+                "data_license": "CC0-1.0",
+                "document_namespace": "https://spdx.org/spdxdocs/protobom/00000000-0000-4000-8000-642480356421",
                 "name": "com.github.example-org/repo-alpha",
                 "packages": {
-                    "SPDXID": [
-                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
-                        "SPDXRef-npm-lodash-4.17.21-000001",
-                        "SPDXRef-npm-express-4.18.2-000002",
-                        "SPDXRef-cargo-internal-lib-none-000003"
-                    ],
-                    "copyrightText": "Copyright (c) Example Authors",
-                    "downloadLocation": [
+                    "copyright_text": "Copyright (c) Example Authors",
+                    "download_location": [
                         "git+https://github.example.com/example-org/repo-alpha",
                         "NOASSERTION",
                         "NOASSERTION",
                         "NOASSERTION"
                     ],
-                    "externalRefs": {
-                        "referenceCategory": [
+                    "external_refs": {
+                        "reference_category": [
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER",
                             "PACKAGE-MANAGER"
                         ],
-                        "referenceLocator": [
+                        "reference_locator": [
                             "pkg:github/example-org/repo-alpha@main",
                             "pkg:npm/lodash@4.17.21",
                             "pkg:npm/express@4.18.2",
                             "pkg:cargo/internal-lib"
                         ],
-                        "referenceType": [
+                        "reference_type": [
                             "purl",
                             "purl",
                             "purl",
                             "purl"
                         ]
                     },
-                    "filesAnalyzed": [
+                    "files_analyzed": [
                         false,
                         false,
                         false,
                         false
                     ],
-                    "licenseConcluded": [
+                    "license_concluded": [
                         "MIT",
                         "Apache-2.0",
                         "MIT"
                     ],
-                    "licenseDeclared": "Apache-2.0",
+                    "license_declared": "Apache-2.0",
                     "name": [
                         "com.github.example-org/repo-alpha",
                         "lodash",
                         "express",
                         "internal-lib"
                     ],
-                    "versionInfo": [
+                    "spdxid": [
+                        "SPDXRef-github-example-org-repo-alpha-main-a1b2c3",
+                        "SPDXRef-npm-lodash-4.17.21-000001",
+                        "SPDXRef-npm-express-4.18.2-000002",
+                        "SPDXRef-cargo-internal-lib-none-000003"
+                    ],
+                    "version_info": [
                         "main",
                         "4.17.21",
                         "4.18.2"
                     ]
                 },
-                "spdxVersion": "SPDX-2.3"
+                "spdx_version": "SPDX-2.3",
+                "spdxid": "SPDXRef-DOCUMENT"
             },
             "snapshot": {
                 "array_object_count": 12,
@@ -139,10 +139,10 @@
                     "internal-lib"
                 ],
                 "relationship_count": 4,
-                "report_id": "11111111-2222-4333-8444-000000001001",
-                "requested_at": "2026-12-09T19:52:24.000Z"
+                "report_id": "11111111-2222-4333-8444-000000000001",
+                "requested_at": "2026-12-13T23:36:03.000Z"
             },
-            "sweep_started_at": "2026-12-09T19:52:24.831Z"
+            "sweep_started_at": "2026-12-13T23:36:00.642Z"
         }
     },
     "input": {

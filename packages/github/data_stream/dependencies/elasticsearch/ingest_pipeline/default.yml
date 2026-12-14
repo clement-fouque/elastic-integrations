@@ -182,7 +182,7 @@ processors:
         - ISO8601
       if: ctx.github?.dependencies?.repository?.pushed_at instanceof String && ctx.github.dependencies.repository.pushed_at != ''
 
-  # Snapshot and SBOM, stored as received.
+  # Snapshot and SBOM. Values are stored as received; SBOM field names are converted to snake_case.
   - rename:
       field: json.snapshot
       tag: rename_snapshot
@@ -201,14 +201,77 @@ processors:
       target_field: github.dependencies.sbom
       ignore_missing: true
   - script:
+      tag: script_convert_sbom_camelcase_to_snake_case
+      description: >-
+        Converts the field names of the SBOM from camelCase to snake_case recursively, with the same rule as the
+        `xm_cyber.product` pipeline: `_` is inserted only where a lowercase letter is followed by an uppercase letter,
+        then the name is lower-cased (`versionInfo` becomes `version_info`, `spdxElementId` becomes `spdx_element_id`,
+        `SPDXID` becomes `spdxid`). Values are not changed. The other objects under `github.dependencies` (`repository`,
+        `snapshot`, `error`) already have snake_case names. The SBOM can have 50,000 objects, so every converted name is cached
+        (an SBOM repeats the same few names), a name is scanned character by character only the first time, and
+        the script only visits keys and list items.
+        This runs after the fingerprint and the date processors, which read the names as received, so the document `_id` does
+        not depend on the conversion.
+      lang: painless
+      if: ctx.github?.dependencies?.sbom instanceof Map
+      source: |
+        String toSnake(String key, Map cache) {
+          def cached = cache.get(key);
+          if (cached != null) {
+            return cached;
+          }
+          StringBuilder result = new StringBuilder();
+          for (int i = 0; i < key.length(); i++) {
+            char c = key.charAt(i);
+            if (Character.isUpperCase(c)) {
+              if (i > 0 && Character.isLowerCase(key.charAt(i - 1))) {
+                result.append('_');
+              }
+              result.append(Character.toLowerCase(c));
+            } else {
+              result.append(c);
+            }
+          }
+          String converted = result.toString();
+          cache.put(key, converted);
+          return converted;
+        }
+        def convert(def value, Map cache) {
+          if (value instanceof Map) {
+            Map converted = new LinkedHashMap();
+            for (def entry : ((Map) value).entrySet()) {
+              def child = entry.getValue();
+              converted.put(toSnake((String) entry.getKey(), cache), (child instanceof Map || child instanceof List) ? convert(child, cache) : child);
+            }
+            return converted;
+          }
+          if (value instanceof List) {
+            List converted = new ArrayList();
+            for (def item : (List) value) {
+              converted.add((item instanceof Map || item instanceof List) ? convert(item, cache) : item);
+            }
+            return converted;
+          }
+          return value;
+        }
+        ctx.github.dependencies.sbom = convert(ctx.github.dependencies.sbom, new HashMap());
+      on_failure:
+        - append:
+            field: error.message
+            value: >-
+              Processor '{{{ _ingest.on_failure_processor_type }}}'
+              {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
+              {{{/_ingest.on_failure_processor_tag}}}in pipeline '{{{ _ingest.pipeline }}}'
+              failed with message '{{{ _ingest.on_failure_message }}}'
+  - script:
       tag: script_count_packages_and_build_package_fields
       description: >-
-        One pass over the SBOM packages. Counts packages and relationships. Adds one `name@versionInfo`
+        One pass over the SBOM packages. Counts packages and relationships. Adds one `name@version_info`
         keyword per package to `snapshot.package_name_versions` (only `name` when the package has no
-        `versionInfo`). A search for one value of this field matches one package, so a name from one
+        `version_info`). A search for one value of this field matches one package, so a name from one
         package is never combined with a version from another package.
         Also fills the ECS fields `package.name`, `package.version`, `package.type` (the purl type in lower case, the `pkg:` prefix in any case),
-        and `package.license` (`licenseConcluded`, else `licenseDeclared`). A package without a name is skipped. Each one is a list without
+        and `package.license` (`license_concluded`, else `license_declared`). A package without a name is skipped. Each one is a list without
         duplicates and without empty values, and the lists are independent: the position of a name does
         not match the position of a version. The root entry (the package that the document DESCRIBES,
         which is the repository itself) is left out of `package.*`, because it is the repository and not a
@@ -227,8 +290,8 @@ processors:
         def relationships = sbom.relationships;
         if (relationships instanceof List) {
           for (def relationship : relationships) {
-            if (relationship instanceof Map && 'DESCRIBES'.equals(relationship.relationshipType) && relationship.relatedSpdxElement instanceof String) {
-              root_ids.add(relationship.relatedSpdxElement);
+            if (relationship instanceof Map && 'DESCRIBES'.equals(relationship.relationship_type) && relationship.related_spdx_element instanceof String) {
+              root_ids.add(relationship.related_spdx_element);
             }
           }
         }
@@ -242,23 +305,23 @@ processors:
             continue;
           }
           def name = package_entry.name;
-          def version = package_entry.versionInfo;
+          def version = package_entry.version_info;
           boolean has_version = version instanceof String && version.length() > 0;
           if (name instanceof String && name.length() > 0) {
             name_versions.add(has_version ? name + '@' + version : name);
           }
-          if (!(name instanceof String) || name.length() == 0 || root_ids.contains(package_entry.SPDXID)) {
+          if (!(name instanceof String) || name.length() == 0 || root_ids.contains(package_entry.spdxid)) {
             continue;
           }
           names.add(name);
           if (has_version) {
             versions.add(version);
           }
-          def refs = package_entry.externalRefs;
+          def refs = package_entry.external_refs;
           if (refs instanceof List) {
             for (def ref : refs) {
-              if (ref instanceof Map && 'purl'.equals(ref.referenceType) && ref.referenceLocator instanceof String && ref.referenceLocator.regionMatches(true, 0, 'pkg:', 0, 4)) {
-                String locator = ref.referenceLocator;
+              if (ref instanceof Map && 'purl'.equals(ref.reference_type) && ref.reference_locator instanceof String && ref.reference_locator.regionMatches(true, 0, 'pkg:', 0, 4)) {
+                String locator = ref.reference_locator;
                 int slash = locator.indexOf('/');
                 if (slash > 4) {
                   types.add(locator.substring(4, slash).toLowerCase());
@@ -267,9 +330,9 @@ processors:
               }
             }
           }
-          def license = package_entry.licenseConcluded;
+          def license = package_entry.license_concluded;
           if (!(license instanceof String) || license.length() == 0 || 'NOASSERTION'.equals(license)) {
-            license = package_entry.licenseDeclared;
+            license = package_entry.license_declared;
           }
           if (license instanceof String && license.length() > 0 && !'NOASSERTION'.equals(license)) {
             licenses.add(license);
@@ -301,7 +364,7 @@ processors:
       ignore_missing: true
       if: ctx.tags == null || !ctx.tags.contains('preserve_original_event')
       description: >-
-        The SBOM is stored as received in `github.dependencies.sbom`. Keeping `event.original` would store
+        The SBOM is stored in `github.dependencies.sbom`. Keeping `event.original` would store
         every SBOM twice. This is the last processor, so a pipeline failure keeps the original.
 
 on_failure:
