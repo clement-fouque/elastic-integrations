@@ -301,9 +301,10 @@ Limits of this search:
 The package installs the dashboard **[Logs GitHub] Dependency inventory**. Its panels are:
 
 * Collection overview: repositories collected, error documents, packages in all SBOMs, minutes since the last document, and a table of the collection sweeps (collected repositories, error documents and packages per sweep).
-* Errors: error documents by `error.type`, and a table of the repositories with errors, with the HTTP status and the message.
 * Packages: repositories by package ecosystem (`package.type`), repositories by package license, the most used packages, and the repositories with the most packages.
 * Package search: a table of repositories, filtered by the **Package at version (name@version)** control, which uses `github.dependencies.snapshot.package_name_versions`.
+* Raw data: a saved search of inventory and error documents. Expand a row to inspect the complete document, including its JSON. Package versions and licenses are independent lists; use the name@version field to identify a specific package version.
+* Errors: error documents by `error.type`, and a table of the repositories with errors, with the HTTP status and the message.
 
 The package panels (ecosystem, license and most used packages) group by package values and can be slow over many repositories and many sweeps. Use them with the default time range of one day. The controls filter by repository, package ecosystem, package license and package at a version. Each sweep adds one document per repository, and there is no "latest only" view. The dashboard opens with a time range of one day, which is one sweep with the default interval of 24 hours. With a longer time range, a repository is counted once for each sweep in the range.
 

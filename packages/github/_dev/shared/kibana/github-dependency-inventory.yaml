@@ -157,49 +157,6 @@ dashboards:
                     label: Packages
                   - field: last_document
                     label: Last document
-      - title: Errors
-        size: {w: 48, h: 1}
-        section:
-          collapsed: false
-          panels:
-            - title: Error documents by error type
-              size: {w: 16, h: 12}
-              esql:
-                type: pie
-                query:
-                  - FROM logs-github.dependencies-*
-                  - "WHERE event.outcome == \"failure\""
-                  - "STATS errors = COUNT(*) BY error.type"
-                  - "SORT errors DESC"
-                  - "LIMIT 10"
-                metrics:
-                  - field: errors
-                breakdowns:
-                  - field: error.type
-            - title: Repositories with errors
-              size: {w: 32, h: 12}
-              esql:
-                type: datatable
-                query:
-                  - FROM logs-github.dependencies-*
-                  - "WHERE event.outcome == \"failure\""
-                  - "STATS documents = COUNT(*), last_error = MAX(@timestamp), message = MAX(TO_STRING(error.message)) BY repository = github.dependencies.repository.full_name, error.type, http.response.status_code"
-                  - "SORT last_error DESC"
-                  - "LIMIT 100"
-                breakdowns:
-                  - field: repository
-                    label: Repository
-                  - field: error.type
-                    label: Error type
-                  - field: http.response.status_code
-                    label: HTTP status
-                metrics:
-                  - field: documents
-                    label: Documents
-                  - field: last_error
-                    label: Last error
-                  - field: message
-                    label: Message
       - title: Packages
         size: {w: 48, h: 1}
         section:
@@ -209,35 +166,39 @@ dashboards:
               size: {w: 48, h: 3}
               markdown:
                 content: |
-                  The charts count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. They group by package, which can be slow over many repositories and many sweeps, so use them with the default one day time range. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The slices add up to more than the number of repositories.
+                  The package breakdowns count distinct repositories, so a longer time range does not multiply the numbers by the number of sweeps. They group by package, which can be slow over many repositories and many sweeps, so use them with the default one day time range. A repository has many packages, so it is counted in every ecosystem and in every license it uses. The counts add up to more than the number of repositories.
             - title: Repositories by package ecosystem (a repository counts in every ecosystem it uses)
               size: {w: 16, h: 12}
               esql:
-                type: pie
+                type: datatable
                 query:
                   - FROM logs-github.dependencies-*
                   - "WHERE package.type IS NOT NULL"
                   - "STATS repositories = COUNT_DISTINCT(github.dependencies.repository.id) BY package.type"
                   - "SORT repositories DESC"
                   - "LIMIT 10"
-                metrics:
-                  - field: repositories
                 breakdowns:
                   - field: package.type
+                    label: Ecosystem
+                metrics:
+                  - field: repositories
+                    label: Repositories
             - title: Repositories by package license (a repository counts in every license it uses)
               size: {w: 16, h: 12}
               esql:
-                type: pie
+                type: datatable
                 query:
                   - FROM logs-github.dependencies-*
                   - "WHERE package.license IS NOT NULL"
                   - "STATS repositories = COUNT_DISTINCT(github.dependencies.repository.id) BY package.license"
                   - "SORT repositories DESC"
                   - "LIMIT 10"
-                metrics:
-                  - field: repositories
                 breakdowns:
                   - field: package.license
+                    label: License
+                metrics:
+                  - field: repositories
+                    label: Repositories
             - title: Most used packages (repositories that use the package)
               size: {w: 16, h: 12}
               esql:
@@ -299,3 +260,59 @@ dashboards:
                     label: Packages
                   - field: last_collection
                     label: Last collection
+      - title: Raw data
+        size: {w: 48, h: 1}
+        section:
+          collapsed: false
+          panels:
+            - title: Dependency documents
+              description: >-
+                Each row is a repository document. Package versions and licenses are independent lists; use name@version to identify a specific package version. Expand a row to inspect the full document.
+              size: {w: 48, h: 16}
+              search:
+                saved_search_id: github-dependency-inventory-search
+      - title: Errors
+        size: {w: 48, h: 1}
+        section:
+          collapsed: false
+          panels:
+            - title: Error documents by error type
+              size: {w: 16, h: 12}
+              esql:
+                type: datatable
+                query:
+                  - FROM logs-github.dependencies-*
+                  - "WHERE event.outcome == \"failure\""
+                  - "STATS errors = COUNT(*) BY error.type"
+                  - "SORT errors DESC"
+                  - "LIMIT 10"
+                breakdowns:
+                  - field: error.type
+                    label: Error type
+                metrics:
+                  - field: errors
+                    label: Error documents
+            - title: Repositories with errors
+              size: {w: 32, h: 12}
+              esql:
+                type: datatable
+                query:
+                  - FROM logs-github.dependencies-*
+                  - "WHERE event.outcome == \"failure\""
+                  - "STATS documents = COUNT(*), last_error = MAX(@timestamp), message = MAX(TO_STRING(error.message)) BY repository = github.dependencies.repository.full_name, error.type, http.response.status_code"
+                  - "SORT last_error DESC"
+                  - "LIMIT 100"
+                breakdowns:
+                  - field: repository
+                    label: Repository
+                  - field: error.type
+                    label: Error type
+                  - field: http.response.status_code
+                    label: HTTP status
+                metrics:
+                  - field: documents
+                    label: Documents
+                  - field: last_error
+                    label: Last error
+                  - field: message
+                    label: Message
