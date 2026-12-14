@@ -255,14 +255,6 @@ processors:
           return value;
         }
         ctx.github.dependencies.sbom = convert(ctx.github.dependencies.sbom, new HashMap());
-      on_failure:
-        - append:
-            field: error.message
-            value: >-
-              Processor '{{{ _ingest.on_failure_processor_type }}}'
-              {{{#_ingest.on_failure_processor_tag}}}with tag '{{{ _ingest.on_failure_processor_tag }}}'
-              {{{/_ingest.on_failure_processor_tag}}}in pipeline '{{{ _ingest.pipeline }}}'
-              failed with message '{{{ _ingest.on_failure_message }}}'
   - script:
       tag: script_count_packages_and_build_package_fields
       description: >-
@@ -275,7 +267,7 @@ processors:
         duplicates and without empty values, and the lists are independent: the position of a name does
         not match the position of a version. The root entry (the package that the document DESCRIBES,
         which is the repository itself) is left out of `package.*`, because it is the repository and not a
-        dependency. `package_name_versions` keeps it. The SBOM is stored as received.
+        dependency. `package_name_versions` keeps it. The SBOM is stored with snake_case field names (values as received).
       lang: painless
       if: ctx.github?.dependencies?.sbom?.packages instanceof List
       source: |
