@@ -2,6 +2,15 @@
 source:
   index:
     - "logs-github.security_advisories-*"
+  # Skip error documents (emitted on a non-200 response): they carry
+  # error.message and no advisory ID, so they must not become a latest document.
+  # Only the advisory ID is required, so an advisory that failed part of the
+  # pipeline (and has error.message) is still kept.
+  query:
+    bool:
+      filter:
+        - exists:
+            field: github.security_advisory.ghsa_id
 # The version suffix on the dest.index should be incremented if a breaking
 # change is made to the index mapping. You must also bump the
 # fleet_transform_version for any change to this transform configuration to

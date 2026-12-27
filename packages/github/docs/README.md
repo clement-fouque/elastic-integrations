@@ -1310,7 +1310,7 @@ The data stream collects advisories incrementally. Each request uses `sort=updat
 
 The first run has no cursor and collects the whole database for the selected advisory type. The `reviewed` type takes a few hundred requests (100 advisories per page); the `unreviewed` type is much larger and can take several runs to finish. The default `interval` is `5m`. Use a GitHub token for the backfill: unauthenticated requests are limited to 60 per hour.
 
-The cursor uses `>=`, so the last advisory of a run is returned again on the next run. Each document has an `_id` built from `github.security_advisory.ghsa_id` and `github.security_advisory.updated_at`, so repeats overwrite the same document instead of adding a copy.
+The cursor uses `>=`, so the last advisory of a run is returned again on the next run. Each document has an `_id` built from `github.security_advisory.ghsa_id` and `github.security_advisory.updated_at`, so a repeated advisory is rejected as a duplicate (the data stream uses the `create` operation) instead of being indexed twice.
 
 #### Latest advisories transform
 
