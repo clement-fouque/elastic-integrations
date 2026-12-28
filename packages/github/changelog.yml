@@ -4,7 +4,7 @@
     - description: >-
         Collect GitHub Security Advisories incrementally. The data stream now queries `sort=updated&direction=asc` with `modified=>=<cursor>` and saves a cursor after every page, so each run fetches only advisories updated since the previous run (the invalid `order` parameter is dropped). Documents get a stable `_id` from the advisory ID and update time, the default `interval` changes from `24h` to `5m` (existing policies keep their configured value), and a new `latest_security_advisories` transform keeps the latest state of each advisory. The first run after upgrading ignores the saved state and runs one full backfill.
       type: enhancement
-      link: https://github.com/clement-fouque/elastic-integrations/issues/21
+      link: https://github.com/clement-fouque/elastic-integrations/pull/22
 - version: "3.1.1"
   changes:
     - description: Fix the GCS input ignoring the `Polling` setting when it is turned off. The template only emitted `poll` when it was true, so turning it off dropped the setting and the GCS input fell back to its default of continuous polling, which made one-shot collection impossible. The `poll` value is now always rendered.
