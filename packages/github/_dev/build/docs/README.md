@@ -138,6 +138,22 @@ The GitHub Security Advisories datastream lets you retrieve reviewed and unrevie
 
 To use this integration, you may [create a fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#creating-a-fine-grained-personal-access-token) (GitHub App user access tokens, GitHub App installation access tokens, Fine-grained personal access tokens). This fine-grained token does not require any permissions. Authentication is not required when accessing data from public repositories, so you can leave the API key field blank in that case.
 
+#### Incremental collection
+
+The data stream collects advisories incrementally. Each request uses `sort=updated`, `direction=asc` and `modified=>=<cursor>`, where the cursor is the `updated_at` of the last advisory of the last page that was processed. The cursor is saved after every page, so a run that fails part way resumes from the last completed page. Advisories that are updated or withdrawn after they were first collected are collected again.
+
+The first run has no cursor and collects the whole database for the selected advisory type. The `reviewed` type takes a few hundred requests (100 advisories per page); the `unreviewed` type is much larger and can take several runs to finish. The default `interval` is `5m`. Use a GitHub token for the backfill: unauthenticated requests are limited to 60 per hour.
+
+The cursor uses `>=`, so the last advisory of a run is returned again on the next run. Each document has an `_id` built from `github.security_advisory.ghsa_id` and `github.security_advisory.updated_at`, so a repeated advisory is rejected as a duplicate (the data stream uses the `create` operation) instead of being indexed twice.
+
+#### Latest advisories transform
+
+The `latest_security_advisories` transform reads `logs-github.security_advisories-*` and keeps the latest state of each advisory (unique on `github.security_advisory.ghsa_id`, ordered by `event.ingested`) in `logs-github_latest.dest_security_advisories-1`, behind the alias `logs-github_latest.security_advisories`. Withdrawn advisories stay in the destination, with `github.security_advisory.withdrawn_at` set. The `labels.is_transform_source` field is `true` on the data stream and `false` on the transform output, to tell them apart.
+
+#### Upgrading from a version before 3.2.0
+
+Saved collection state from earlier versions is ignored. After the upgrade the first run starts from the beginning and collects the whole database once. Existing policies keep their configured `interval`; change it to `5m` yourself if you want the new default.
+
 {{fields "security_advisories"}}
 
 {{event "security_advisories"}}

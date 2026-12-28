@@ -6,6 +6,7 @@ data_stream:
   vars:
     api_url: http://{{Hostname}}:{{Port}}/advisories
     api_key: xxxxxxxxxx
+    interval: 5s
     advisory_type: unreviewed
 assert:
   hit_count: 2

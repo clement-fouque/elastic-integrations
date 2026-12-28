@@ -1,0 +1,48 @@
+# Use of "*" to use all namespaces defined.
+source:
+  index:
+    - "logs-github.security_advisories-*"
+  # Skip error documents (emitted on a non-200 response): they carry
+  # error.message and no advisory ID, so they must not become a latest document.
+  # Only the advisory ID is required, so an advisory that failed part of the
+  # pipeline (and has error.message) is still kept.
+  query:
+    bool:
+      filter:
+        - exists:
+            field: github.security_advisory.ghsa_id
+# The version suffix on the dest.index should be incremented if a breaking
+# change is made to the index mapping. You must also bump the
+# fleet_transform_version for any change to this transform configuration to
+# take effect. The old destination index is not automatically removed. We are
+# dependent on https://github.com/elastic/package-spec/issues/523 to give us
+# that ability in order to prevent having duplicate data and prevent query
+# time field type conflicts.
+dest:
+  index: "logs-github_latest.dest_security_advisories-1"
+  aliases:
+    - alias: "logs-github_latest.security_advisories"
+      move_on_creation: true
+latest:
+  unique_key:
+    - github.security_advisory.ghsa_id
+  sort: "event.ingested"
+description: >-
+  Latest state of each GitHub global security advisory. As advisories get updated or withdrawn, this transform stores only the latest state of each advisory inside the destination index.
+frequency: 30s
+settings:
+  # This is required to prevent the transform from clobbering the Fleet-managed mappings.
+  deduce_mappings: false
+  unattended: true
+sync:
+  time:
+    field: "event.ingested"
+    # Updated to 120s because of refresh delay in Serverless. With default 60s,
+    # sometimes transform wouldn't process all documents.
+    delay: 120s
+_meta:
+  managed: false
+  # Bump this version to delete, reinstall, and restart the transform during
+  # package installation.
+  fleet_transform_version: 1.0.0
+  run_as_kibana_system: false

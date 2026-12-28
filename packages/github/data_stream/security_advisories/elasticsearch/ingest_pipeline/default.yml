@@ -309,6 +309,13 @@ processors:
         return false;
         }
         drop(ctx);
+  - fingerprint:
+      tag: fingerprint_to_id_5c0b7e21
+      fields:
+        - github.security_advisory.ghsa_id
+        - github.security_advisory.updated_at
+      target_field: _id
+      ignore_missing: true
   - set:
       tag: set_event_kind_92954dfa
       field: event.kind
