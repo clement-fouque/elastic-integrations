@@ -59,7 +59,7 @@ dashboards:
           time_field: ''
           query: |
             FROM logs-vulncheck_latest.kev
-            | STATS kevs = COUNT_DISTINCT(vulnerability.id)
+            | STATS kevs = COUNT(*)
           primary:
             field: kevs
             label: Total KEVs

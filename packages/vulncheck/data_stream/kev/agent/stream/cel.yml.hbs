@@ -62,50 +62,68 @@ program: |-
           "Authorization": ["Bearer " + state.api_token],
         },
       }
-    ).do_request().as(resp, (resp.StatusCode == 200) ?
-      resp.Body.decode_json().as(body,
-        ((c.seen == "") ? body.data : body.data.filter(r, timestamp(r._timestamp) > timestamp(c.seen))).as(fresh,
-          {
-            "next": body.?_meta.next_cursor.orValue(""),
-            "done": size(fresh) < size(body.data) || !has(body._meta.next_cursor),
-            "newest": (c.peak != "") ? c.peak : ((size(body.data) > 0) ? body.data[0]._timestamp : ""),
-          }.as(p,
-            state.with(
-              {
-                "events": fresh.map(r, {"message": r.encode_json()}),
-                "want_more": !p.done,
-                "run": p.done ? {} : {"next": p.next, "start": c.start, "max_ts": p.newest},
-              }.with(
-                (p.done && p.newest != "" && (c.seen == "" || timestamp(p.newest) > timestamp(c.seen))) ?
-                  {
-                    "cursor": {"ts": p.newest},
-                    "events": (size(fresh) == 0) ? [{"retry": "true"}] : fresh.map(r, {"message": r.encode_json()}),
-                  }
-                :
-                  {}
+    ).as(req,
+      // Every failure (transport error, non-200 status, undecodable body) is
+      // normalised into one failed result (try() turns an error into a string), so that all of them take the same
+      // branch and drop the run state. A failed CEL evaluation would instead
+      // keep the previous state and resume an old API cursor on the next poll.
+      try(req.do_request()).as(resp,
+        (type(resp) != type({})) ?
+          {"ok": false, "code": "transport", "id": "request failed", "body": string(resp)}
+        : (resp.StatusCode != 200) ?
+          {"ok": false, "code": string(resp.StatusCode), "id": string(resp.Status), "body": string(resp.Body)}
+        :
+          try(resp.Body.decode_json()).as(parsed,
+            (type(parsed) != type({}) || type(try(size(parsed.data))) != type(0)) ?
+              {"ok": false, "code": "decode", "id": "invalid response body", "body": (type(parsed) == type("")) ? parsed : "missing data array"}
+            :
+              {"ok": true, "body": parsed}
+          )
+      ).as(r, r.ok ?
+        r.body.as(body,
+          ((c.seen == "") ? body.data : body.data.filter(x, timestamp(x._timestamp) > timestamp(c.seen))).as(fresh,
+            {
+              "next": body.?_meta.next_cursor.orValue(""),
+              "done": size(fresh) < size(body.data) || body.?_meta.next_cursor.orValue("") == "",
+              "newest": (c.peak != "") ? c.peak : ((size(body.data) > 0) ? body.data[0]._timestamp : ""),
+            }.as(p,
+              state.with(
+                {
+                  "events": fresh.map(x, {"message": x.encode_json()}),
+                  "want_more": !p.done,
+                  "run": p.done ? {} : {"next": p.next, "start": c.start, "max_ts": p.newest},
+                }.with(
+                  (p.done && p.newest != "" && (c.seen == "" || timestamp(p.newest) > timestamp(c.seen))) ?
+                    {
+                      "cursor": {"ts": p.newest},
+                      "events": (size(fresh) == 0) ? [{"retry": "true"}] : fresh.map(x, {"message": x.encode_json()}),
+                    }
+                  :
+                    {}
+                )
               )
             )
           )
         )
-      )
-    :
-      state.with(
-        {
-          "events": {
-            "error": {
-              "code": string(resp.StatusCode),
-              "id": string(resp.Status),
-              "message": "GET /v3/index/vulncheck-kev: " + (
-                (size(resp.Body) != 0) ?
-                  string(resp.Body)
-                :
-                  string(resp.Status) + " (" + string(resp.StatusCode) + ")"
-              ),
+      :
+        state.with(
+          {
+            "events": {
+              "error": {
+                "code": r.code,
+                "id": r.id,
+                "message": "GET /v3/index/vulncheck-kev: " + (
+                  (r.body != "") ?
+                    r.body
+                  :
+                    r.id + " (" + r.code + ")"
+                ),
+              },
             },
-          },
-          "want_more": false,
-          "run": {},
-        }
+            "want_more": false,
+            "run": {},
+          }
+        )
       )
     )
   )

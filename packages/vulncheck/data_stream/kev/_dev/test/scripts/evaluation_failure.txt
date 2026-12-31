@@ -1,0 +1,129 @@
+# A failed evaluation (undecodable response body) drops the run state, like an HTTP
+# error does: the next run starts from the first page instead of resuming an old API
+# cursor.
+#
+# Run 1 (no stored cursor): page 1 (O1, O2) has next_cursor c1, page 2 answers 200 with
+#   a body that is not JSON. The evaluation fails, one error document is written and
+#   the run state (next cursor c1) must be dropped.
+# Run 2 must start fresh (start_cursor="", no cursor parameter). Its page 1 holds the
+#   new record N1 and O1 and has no next_cursor, so the run stops and the cursor moves
+#   to N1 (2026-12-30). N1 is only reachable by starting over: a run that resumed from
+#   the old cursor c1 would get the stale record CVE-2026-9999 instead.
+# Run 3 and later ask lastModStartDate=2026-12-30 and get only N1, which stops the run.
+#   If run 2 had failed again, -confirm would catch a second error document.
+# Expected documents: O1, O2, one error document, N1 = 4 (O1 repeated in run 2 is
+#   rejected as a duplicate).
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+install_agent -profile ${CONFIG_PROFILES}/${PROFILE} -network_name NETWORK_NAME
+docker_up -profile ${CONFIG_PROFILES}/${PROFILE} -network ${NETWORK_NAME} vulncheck-mock
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_STREAM_NAME
+
+get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 4 -confirm 60s -timeout 5m ${DATA_STREAM_NAME}
+cp stdout got_docs.json
+
+exec jq '[.hits.hits[]._source | select(.error.message != null)] | length' got_docs.json
+stdout '^1$'
+exec jq -r '[.hits.hits[]._source.error.message // empty] | flatten | .[]' got_docs.json
+stdout 'failed to unmarshal JSON'
+exec jq -r '[.hits.hits[]._source.vulnerability.id // empty] | sort | join(",")' got_docs.json
+stdout '^CVE-2026-7001,CVE-2026-7002,CVE-2026-7003$'
+
+remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}
+uninstall_agent -profile ${CONFIG_PROFILES}/${PROFILE} -timeout 1m
+docker_down vulncheck-mock
+
+-- test_config.yaml --
+input: cel
+vars: ~
+data_stream:
+  vars:
+    url: http://vulncheck-mock:8080
+    api_token: test-token
+    page_size: 2
+    preserve_original_event: true
+    interval: 10s
+
+-- vulncheck-mock/docker-compose.yml --
+version: '2.3'
+services:
+  vulncheck-mock:
+    image: docker.elastic.co/observability/stream:v0.23.0
+    hostname: vulncheck-mock
+    ports:
+      - 8080
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./config.yml:/config.yml
+    command:
+      - http-server
+      - --addr=:8080
+      - --config=/config.yml
+-- vulncheck-mock/config.yml --
+rules:
+  # Run 3 and later: the cursor advanced to 2026-12-30.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "2026-12-30"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 7003\",\"shortDescription\":\"Example vulnerability 7003.\",\"vulnerabilityName\":\"Example Vendor Example Product 7003 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-7003\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T02:00:00Z\"}]}"
+  # Page 2 of run 1 answers 200 with a body that is not JSON (a failed evaluation, not an HTTP error status). Only a run that wrongly resumes from the old cursor asks for it again and reaches the stale record.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "c1"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "<html>not json</html>"
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 9999\",\"shortDescription\":\"Example vulnerability 9999.\",\"vulnerabilityName\":\"Example Vendor Example Product 9999 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-9999\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2027-01-01T00:00:00Z\"}]}"
+  # Run 1 page 1, then run 2 page 1. Run 2 starts from scratch (no cursor parameter) and sees the new record T3.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c1\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 7001\",\"shortDescription\":\"Example vulnerability 7001.\",\"vulnerabilityName\":\"Example Vendor Example Product 7001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-7001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T10:00:00Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 7002\",\"shortDescription\":\"Example vulnerability 7002.\",\"vulnerabilityName\":\"Example Vendor Example Product 7002 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-7002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-28T10:00:00Z\"}]}"
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 7003\",\"shortDescription\":\"Example vulnerability 7003.\",\"vulnerabilityName\":\"Example Vendor Example Product 7003 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-7003\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T02:00:00Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 7001\",\"shortDescription\":\"Example vulnerability 7001.\",\"vulnerabilityName\":\"Example Vendor Example Product 7001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-7001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T10:00:00Z\"}]}"

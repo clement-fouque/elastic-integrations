@@ -2,13 +2,16 @@
 source:
   index:
     - "logs-vulncheck.kev-*"
-  # Error documents (from failed collection runs) carry no vulnerability.id and
-  # must stay out of the latest index.
+  # Error documents (from failed collection runs) must stay out of the latest
+  # index: require the unique key and exclude documents with error.message.
   query:
     bool:
       filter:
         - exists:
             field: vulnerability.id
+      must_not:
+        - exists:
+            field: error.message
 # The version suffix on the dest.index should be incremented if a breaking change
 # is made to the index mapping or settings (for example index.mode). You must also
 # bump the fleet_transform_version for any change to this transform configuration to

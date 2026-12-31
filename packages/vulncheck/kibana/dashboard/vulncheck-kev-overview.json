@@ -68,22 +68,22 @@
                         "references": [],
                         "state": {
                             "visualization": {
-                                "layerId": "e32f0d42-39a6-a8bc-1661-3acedc2f8d00",
+                                "layerId": "8b53ca73-8527-d25a-e254-62f90fc8a5b0",
                                 "layerType": "data",
                                 "metricAccessor": "73d9776e-cace-a67e-0d90-3efe949ce010",
                                 "showBar": false,
                                 "applyColorTo": "background"
                             },
                             "query": {
-                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT(*)\n"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "e32f0d42-39a6-a8bc-1661-3acedc2f8d00": {
+                                        "8b53ca73-8527-d25a-e254-62f90fc8a5b0": {
                                             "query": {
-                                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT(*)\n"
                                             },
                                             "columns": [
                                                 {

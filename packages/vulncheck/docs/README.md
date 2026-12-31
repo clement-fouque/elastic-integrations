@@ -69,7 +69,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 
 ### Validation
 
-1. In Kibana, open **Discover** and select the `logs-vulncheck.kev-*` data view.
+1. In Kibana, open **Discover** and select the `logs-*` data view and filter on `data_stream.dataset: vulncheck.kev`.
 2. Check that documents arrive and that none has `error.message`.
 3. Open the **VulnCheck KEV** dashboard, which reads from `logs-vulncheck_latest.kev`.
 
@@ -82,7 +82,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 
 ## Performance and scaling
 
-Records are large: 15 KB on average and up to about 290 KB. The default page size of 100 keeps a page below a few megabytes. A run reads the whole current UTC day of changed records again on each poll because the API filters on whole days, and the fingerprint `_id` rejects the repeats. For more information on architectures that can be used for scaling this integration, check the [Ingest Architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) documentation.
+Records are large: 15 KB on average and up to about 290 KB. The default page size of 100 keeps a page below a few megabytes. The API filters on whole UTC days, so a poll can read records that it collected before. A run stops at the first record that it already collected, which is normally on the first page, and the fingerprint `_id` rejects any repeat. For more information on architectures that can be used for scaling this integration, check the [Ingest Architectures](https://www.elastic.co/docs/manage-data/ingest/ingest-reference-architectures) documentation.
 
 ## Reference
 
@@ -154,7 +154,6 @@ The `kev` data stream provides one document per VulnCheck KEV record version.
 | event.type | This is one of four ECS Categorization Fields, and indicates the third level in the ECS category hierarchy. `event.type` represents a categorization "sub-bucket" that, when used along with the `event.category` field values, enables filtering events down to a level appropriate for single visualization. This field is an array. This will allow proper categorization of some events that fall in multiple event types. | keyword |
 | input.type | Type of filebeat input. | keyword |
 | labels.is_transform_source | Distinguishes between documents that are a source for a transform and documents that are an output of a transform, to facilitate easier filtering. | constant_keyword |
-| log.offset | Log offset. | long |
 | tags | List of keywords used to tag each event. | keyword |
 | vulncheck.kev.cisa_date_added | Date the vulnerability was added to the CISA KEV catalog. Only set on records that are also listed by CISA. | date |
 | vulncheck.kev.cve | All CVE ids of the record. `vulnerability.id` holds the first one. | keyword |
@@ -295,7 +294,6 @@ An example event for `kev` looks as following:
 | event.type | This is one of four ECS Categorization Fields, and indicates the third level in the ECS category hierarchy. `event.type` represents a categorization "sub-bucket" that, when used along with the `event.category` field values, enables filtering events down to a level appropriate for single visualization. This field is an array. This will allow proper categorization of some events that fall in multiple event types. | keyword |
 | input.type | Type of filebeat input. | keyword |
 | labels.is_transform_source | Distinguishes between documents that are a source for a transform and documents that are an output of a transform, to facilitate easier filtering. | constant_keyword |
-| log.offset | Log offset. | long |
 | tags | List of keywords used to tag each event. | keyword |
 | vulncheck.kev.cisa_date_added | Date the vulnerability was added to the CISA KEV catalog. Only set on records that are also listed by CISA. | date |
 | vulncheck.kev.cve | All CVE ids of the record. `vulnerability.id` holds the first one. | keyword |

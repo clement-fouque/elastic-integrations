@@ -13,14 +13,14 @@ processors:
       tag: set_event_kind_2b8d5e40
       field: event.kind
       value: enrichment
-  - set:
-      tag: set_event_category_c7a19f63
+  - append:
+      tag: append_event_category_c7a19f63
       field: event.category
-      value: [vulnerability]
-  - set:
-      tag: set_event_type_5d02be18
+      value: vulnerability
+  - append:
+      tag: append_event_type_5d02be18
       field: event.type
-      value: [info]
+      value: info
   - rename:
       tag: rename_message_to_event_original_e3f48a05
       field: message
@@ -121,11 +121,6 @@ processors:
         - fail:
             tag: fail_processor_ingest_failure_processor_type_b83f6e20
             message: "Processor {{{ _ingest.on_failure_processor_type }}} with tag {{{ _ingest.on_failure_processor_tag }}} in pipeline {{{ _ingest.on_failure_pipeline }}} failed with message: {{{ _ingest.on_failure_message }}}"
-  - remove:
-      tag: remove_event_original_unless_preserved_7b30d5c1
-      field: event.original
-      ignore_missing: true
-      if: ctx.tags == null || !ctx.tags.contains('preserve_original_event')
   - script:
       tag: remove_null_empty_values_recursively_e1a58f93
       description: Remove null and empty values recursively.
@@ -153,6 +148,14 @@ processors:
             tag: fail_processor_ingest_failure_processor_type_92e4a7f5
             message: "Processor {{{ _ingest.on_failure_processor_type }}} with tag {{{ _ingest.on_failure_processor_tag }}} in pipeline {{{ _ingest.on_failure_pipeline }}} failed with message: {{{ _ingest.on_failure_message }}}"
 on_failure:
+  - append:
+      tag: append_error_message_f8e30a46
+      field: error.message
+      value: >-
+        Processor {{{ _ingest.on_failure_processor_type }}}
+        with tag {{{ _ingest.on_failure_processor_tag }}}
+        in pipeline {{{ _ingest.pipeline }}}
+        failed with message: {{{ _ingest.on_failure_message }}}
   - set:
       tag: set_event_kind_pipeline_error_a35d9e08
       field: event.kind
@@ -162,11 +165,3 @@ on_failure:
       field: tags
       value: preserve_original_event
       allow_duplicates: false
-  - append:
-      tag: append_error_message_f8e30a46
-      field: error.message
-      value: >-
-        Processor {{{ _ingest.on_failure_processor_type }}}
-        with tag {{{ _ingest.on_failure_processor_tag }}}
-        in pipeline {{{ _ingest.pipeline }}}
-        failed with message: {{{ _ingest.on_failure_message }}}
