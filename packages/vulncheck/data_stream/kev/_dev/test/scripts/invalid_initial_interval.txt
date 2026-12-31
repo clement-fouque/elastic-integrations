@@ -1,0 +1,77 @@
+# An initial_interval that is not a Go duration (here 30d) is reported as its own
+# error document (error.code initial_interval, not transport) and no request is
+# sent. The mock would answer a record to any request, so the test requires no
+# data document. With a one hour interval only one run happens, and -confirm
+# checks that nothing else arrives.
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+install_agent -profile ${CONFIG_PROFILES}/${PROFILE} -network_name NETWORK_NAME
+docker_up -profile ${CONFIG_PROFILES}/${PROFILE} -network ${NETWORK_NAME} vulncheck-mock
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_STREAM_NAME
+
+get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 1 -confirm 20s -timeout 5m ${DATA_STREAM_NAME}
+cp stdout got_docs.json
+
+exec jq -r '[.hits.hits[]._source.error.message // empty] | flatten | .[]' got_docs.json
+stdout '^initial_interval must be a duration such as 720h or 90m .*got: 30d$'
+exec jq -r '[.hits.hits[]._source.error.code // empty] | flatten | .[]' got_docs.json
+stdout '^initial_interval$'
+
+exec jq '[.hits.hits[]._source | select(.error.message != null)] | length' got_docs.json
+stdout '^1$'
+exec jq '[.hits.hits[]._source | select(.vulnerability.id != null)] | length' got_docs.json
+stdout '^0$'
+
+remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}
+uninstall_agent -profile ${CONFIG_PROFILES}/${PROFILE} -timeout 1m
+docker_down vulncheck-mock
+
+-- test_config.yaml --
+input: cel
+vars: ~
+data_stream:
+  vars:
+    url: http://vulncheck-mock:8080
+    api_token: test-token
+    page_size: 2
+    preserve_original_event: true
+    interval: 1h
+    initial_interval: 30d
+
+-- vulncheck-mock/docker-compose.yml --
+version: '2.3'
+services:
+  vulncheck-mock:
+    image: docker.elastic.co/observability/stream:v0.23.0
+    hostname: vulncheck-mock
+    ports:
+      - 8080
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./config.yml:/config.yml
+    command:
+      - http-server
+      - --addr=:8080
+      - --config=/config.yml
+-- vulncheck-mock/config.yml --
+rules:
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 8001\",\"shortDescription\":\"must not be requested\",\"vulnerabilityName\":\"Example Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-8001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T10:00:00.5Z\"}]}"

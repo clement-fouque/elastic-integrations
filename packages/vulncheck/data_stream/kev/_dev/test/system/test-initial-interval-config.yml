@@ -1,0 +1,15 @@
+# initial_interval set: the first request must carry lastModStartDate as a
+# YYYY-MM-DD date, otherwise the mock returns a sentinel record.
+input: cel
+service: vulncheck-initial-interval
+wait_for_data_timeout: 2m
+data_stream:
+  vars:
+    url: http://{{Hostname}}:{{Port}}
+    api_token: test-token
+    interval: 10s
+    page_size: 2
+    initial_interval: 720h
+    preserve_original_event: true
+assert:
+  hit_count: 2

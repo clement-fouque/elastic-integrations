@@ -1,0 +1,148 @@
+config_version: "2"
+interval: {{interval}}
+resource.tracer:
+  enabled: {{enable_request_tracer}}
+  filename: "../../logs/cel/http-request-trace-*.ndjson"
+  maxbackups: 5
+{{#if proxy_url}}
+resource.proxy_url: {{proxy_url}}
+{{/if}}
+{{#if ssl}}
+resource.ssl: {{ssl}}
+{{/if}}
+{{#if http_client_timeout}}
+resource.timeout: {{http_client_timeout}}
+{{/if}}
+resource.url: {{url}}
+# A full-catalog run at the smallest page size needs several thousand
+# evaluations, so the default of 1000 is raised.
+max_executions: 10000
+state:
+  api_token: {{api_token}}
+  page_size: {{#if page_size}}{{page_size}}{{else}}100{{/if}}
+  initial_interval: {{#if initial_interval}}{{initial_interval}}{{else}}""{{/if}}
+redact:
+  fields:
+    - api_token
+program: |-
+  {
+    "seen": state.?cursor.ts.orValue(""),
+    "next": state.?run.next.orValue(""),
+    "peak": state.?run.max_ts.orValue(""),
+    "start": state.?run.start.orValue(
+      has(state.?cursor.ts) ?
+        timestamp(state.cursor.ts).format("2006-01-02")
+      : (state.?initial_interval.orValue("") != "") ?
+        // The API filters on whole UTC days, so the look-back is rounded to a date.
+        // A value that duration() rejects becomes the marker "invalid", reported below.
+        try(duration(state.initial_interval)).as(d,
+          (type(d) == google.protobuf.Duration) ? (now - d).format("2006-01-02") : "invalid"
+        )
+      :
+        ""
+    ),
+  }.as(c,
+    // Every failure (invalid initial_interval, transport error, non-200 status,
+    // undecodable body) is normalised into one failed result (try() turns an error
+    // into a string), so that all of them take the same branch and drop the run
+    // state. A failed CEL evaluation would instead keep the previous state and
+    // resume an old API cursor on the next poll.
+    (
+      (c.start == "invalid") ?
+        {"ok": false, "code": "initial_interval", "id": "invalid initial_interval", "body": "initial_interval must be a duration such as 720h or 90m (units h, m, s), got: " + state.initial_interval}
+      :
+        try(
+          get_request(
+            state.url.trim_right("/") + "/v3/index/vulncheck-kev?" + {
+              "limit": [string(int(state.?page_size.orValue(100)))],
+              "sort": ["_timestamp"],
+              "order": ["desc"],
+            }.with(
+              (c.next != "") ? {"cursor": [c.next]} : {"start_cursor": [""]}
+            ).with(
+              (c.start != "") ? {"lastModStartDate": [c.start]} : {}
+            ).format_query()
+          ).with(
+            {
+              "Header": {
+                "Accept": ["application/json"],
+                "Authorization": ["Bearer " + state.api_token],
+              },
+            }
+          ).do_request()
+        ).as(resp,
+          (type(resp) != type({})) ?
+            {"ok": false, "code": "transport", "id": "request failed", "body": string(resp)}
+          : (resp.StatusCode != 200) ?
+            {"ok": false, "code": string(resp.StatusCode), "id": string(resp.Status), "body": string(resp.Body)}
+          :
+            try(resp.Body.decode_json()).as(parsed,
+              (type(parsed) != type({}) || type(try(size(parsed.data))) != type(0)) ?
+                {"ok": false, "code": "decode", "id": "invalid response body", "body": (type(parsed) == type("")) ? parsed : "missing data array"}
+              :
+                {"ok": true, "body": parsed}
+            )
+        )
+    ).as(r, r.ok ?
+      ((c.seen == "") ? r.body.data : r.body.data.filter(x, timestamp(x._timestamp) > timestamp(c.seen))).as(fresh,
+        {
+          "next": r.body.?_meta.next_cursor.orValue(""),
+          "done": size(fresh) < size(r.body.data) || r.body.?_meta.next_cursor.orValue("") == "",
+          "newest": (c.peak != "") ? c.peak : ((size(r.body.data) > 0) ? r.body.data[0]._timestamp : ""),
+        }.as(p,
+          state.with(
+            {
+              "events": fresh.map(x, {"message": x.encode_json()}),
+              "want_more": !p.done,
+              "run": p.done ? {} : {"next": p.next, "start": c.start, "max_ts": p.newest},
+            }.with(
+              (p.done && p.newest != "" && (c.seen == "" || timestamp(p.newest) > timestamp(c.seen))) ?
+                {
+                  "cursor": {"ts": p.newest},
+                  "events": (size(fresh) == 0) ? [{"retry": "true"}] : fresh.map(x, {"message": x.encode_json()}),
+                }
+              :
+                {}
+            )
+          )
+        )
+      )
+    :
+      state.with(
+        {
+          "events": {
+            "error": {
+              "code": r.code,
+              "id": r.id,
+              "message": ((r.code == "initial_interval") ? "" : "GET /v3/index/vulncheck-kev: ") + (
+                (r.body != "") ?
+                  r.body
+                :
+                  r.id + " (" + r.code + ")"
+              ),
+            },
+          },
+          "want_more": false,
+          "run": {},
+        }
+      )
+    )
+  )
+tags:
+{{#if preserve_original_event}}
+  - preserve_original_event
+{{/if}}
+{{#each tags as |tag|}}
+  - {{tag}}
+{{/each}}
+{{#contains "forwarded" tags}}
+publisher_pipeline.disable_host: true
+{{/contains}}
+processors:
+  - drop_event:
+      when:
+        equals:
+          retry: "true"
+{{#if processors}}
+{{processors}}
+{{/if}}

@@ -1,0 +1,102 @@
+rules:
+  # Run 2 (stored _timestamp date): the page holds only records at or before the stored one, so the run must stop without following next_cursor.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "{d:.*}"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"stale-cursor\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1001\",\"shortDescription\":\"Example vulnerability 1001.\",\"vulnerabilityName\":\"Example Vendor Example Product 1001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T10:00:00.123456789Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1002\",\"shortDescription\":\"Example vulnerability 1002.\",\"vulnerabilityName\":\"Example Vendor Example Product 1002 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T09:00:00.5Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "stale-cursor"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 9001\",\"shortDescription\":\"sentinel record that must never be collected\",\"vulnerabilityName\":\"Example Vendor Example Product 9001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-9001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T11:00:00Z\"}]}"
+  # Run 1: page 1 is full.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c1\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1001\",\"shortDescription\":\"Example vulnerability 1001.\",\"vulnerabilityName\":\"Example Vendor Example Product 1001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T10:00:00.123456789Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1002\",\"shortDescription\":\"Example vulnerability 1002.\",\"vulnerabilityName\":\"Example Vendor Example Product 1002 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T09:00:00.5Z\"}]}"
+  # Short page that still carries next_cursor: it must be followed.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "c1"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1,\"next_cursor\":\"c2\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1003\",\"shortDescription\":\"Example vulnerability 1003.\",\"vulnerabilityName\":\"Example Vendor Example Product 1003 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1003\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T12:00:00.123456Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "c2"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c3\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1004\",\"shortDescription\":\"Example vulnerability 1004.\",\"vulnerabilityName\":\"Example Vendor Example Product 1004 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1004\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-28T12:00:00.1234567Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 1005\",\"shortDescription\":\"Example vulnerability 1005.\",\"vulnerabilityName\":\"Example Vendor Example Product 1005 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-1005\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-27T12:00:00.12345678Z\"}]}"
+  # Empty page without next_cursor ends the run.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "c3"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":0},\"data\":[]}"

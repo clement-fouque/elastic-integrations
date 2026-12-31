@@ -1,0 +1,16 @@
+# Incremental polling with early stop. Run 1 stores the newest _timestamp, run 2
+# asks lastModStartDate=2026-12-29, stops at the stored record and advances the
+# cursor, run 3 asks lastModStartDate=2026-12-30. A repeated request for the old
+# date (cursor not advanced) or a followed next_cursor returns a sentinel record.
+input: cel
+service: vulncheck-incremental
+wait_for_data_timeout: 2m
+data_stream:
+  vars:
+    url: http://{{Hostname}}:{{Port}}
+    api_token: test-token
+    interval: 10s
+    page_size: 2
+    preserve_original_event: true
+assert:
+  hit_count: 3

@@ -1,0 +1,89 @@
+# With initial_interval 720h the first request carries lastModStartDate set to the
+# UTC date 30 days ago. The mock echoes the received date in the record
+# description and the test compares it with the expected date.
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+install_agent -profile ${CONFIG_PROFILES}/${PROFILE} -network_name NETWORK_NAME
+docker_up -profile ${CONFIG_PROFILES}/${PROFILE} -network ${NETWORK_NAME} vulncheck-mock
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_STREAM_NAME
+
+exec jq -n -r '"lastModStartDate=" + (now - 30 * 86400 | strftime("%Y-%m-%d"))'
+cp stdout want.txt
+
+get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 1 -confirm 20s -timeout 5m ${DATA_STREAM_NAME}
+cp stdout got_docs.json
+
+exec jq -r '.hits.hits[]._source.vulnerability.description' got_docs.json
+cmp stdout want.txt
+
+remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}
+uninstall_agent -profile ${CONFIG_PROFILES}/${PROFILE} -timeout 1m
+docker_down vulncheck-mock
+
+-- test_config.yaml --
+input: cel
+vars: ~
+data_stream:
+  vars:
+    url: http://vulncheck-mock:8080
+    api_token: test-token
+    page_size: 2
+    preserve_original_event: true
+    interval: 1h
+    initial_interval: 720h
+
+-- vulncheck-mock/docker-compose.yml --
+version: '2.3'
+services:
+  vulncheck-mock:
+    image: docker.elastic.co/observability/stream:v0.23.0
+    hostname: vulncheck-mock
+    ports:
+      - 8080
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./config.yml:/config.yml
+    command:
+      - http-server
+      - --addr=:8080
+      - --config=/config.yml
+-- vulncheck-mock/config.yml --
+rules:
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "{d:.*}"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1,\"next_cursor\":\"c1\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 5001\",\"shortDescription\":\"lastModStartDate={{ .request.vars.d }}\",\"vulnerabilityName\":\"Example Vendor Example Product 5001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-5001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T10:00:00.5Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "{d:.*}"
+      cursor: "c1"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":0},\"data\":[]}"

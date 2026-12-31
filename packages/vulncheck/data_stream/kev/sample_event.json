@@ -1,0 +1,68 @@
+{
+    "@timestamp": "2026-12-01T00:00:00.000Z",
+    "agent": {
+        "ephemeral_id": "31b57286-40ca-470d-abcb-61ddbb3b884f",
+        "id": "350b68c9-cdfe-4992-89ce-50d7f6a14d32",
+        "name": "elastic-agent-48118",
+        "type": "filebeat",
+        "version": "9.5.6"
+    },
+    "data_stream": {
+        "dataset": "vulncheck.kev",
+        "namespace": "29349",
+        "type": "logs"
+    },
+    "ecs": {
+        "version": "9.5.0"
+    },
+    "elastic_agent": {
+        "id": "350b68c9-cdfe-4992-89ce-50d7f6a14d32",
+        "snapshot": false,
+        "version": "9.5.6"
+    },
+    "event": {
+        "agent_id_status": "verified",
+        "category": [
+            "vulnerability"
+        ],
+        "dataset": "vulncheck.kev",
+        "ingested": "2026-12-31T00:10:08Z",
+        "kind": "enrichment",
+        "module": "vulncheck",
+        "original": "{\"_timestamp\":\"2026-12-30T10:00:00.123456789Z\",\"cve\":[\"CVE-2026-1001\"],\"cwes\":[],\"date_added\":\"2026-12-01T00:00:00Z\",\"knownRansomwareCampaignUse\":\"Unknown\",\"product\":\"Example Product 1001\",\"reported_exploited_by_vulncheck_canaries\":false,\"required_action\":\"Apply updates per vendor instructions.\",\"shortDescription\":\"Example vulnerability 1001.\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"vendorProject\":\"Example Vendor\",\"vulncheck_reported_exploitation\":[],\"vulncheck_xdb\":[],\"vulnerabilityName\":\"Example Vendor Example Product 1001 Vulnerability\"}",
+        "type": [
+            "info"
+        ]
+    },
+    "input": {
+        "type": "cel"
+    },
+    "labels": {
+        "is_transform_source": "true"
+    },
+    "tags": [
+        "preserve_original_event",
+        "forwarded",
+        "vulncheck-kev"
+    ],
+    "vulncheck": {
+        "kev": {
+            "cve": "CVE-2026-1001",
+            "date_added": "2026-12-01T00:00:00.000Z",
+            "known_ransomware_campaign_use": "Unknown",
+            "product": "Example Product 1001",
+            "reported_exploited_by_canaries": false,
+            "required_action": "Apply updates per vendor instructions.",
+            "timestamp": "2026-12-30T10:00:00.123456789Z",
+            "updated_at": "2026-12-01T00:00:00.000Z",
+            "vendor_project": "Example Vendor",
+            "vulnerability_name": "Example Vendor Example Product 1001 Vulnerability"
+        }
+    },
+    "vulnerability": {
+        "description": "Example vulnerability 1001.",
+        "enumeration": "CVE",
+        "id": "CVE-2026-1001",
+        "reference": "https://console.vulncheck.com/cve/CVE-2026-1001"
+    }
+}

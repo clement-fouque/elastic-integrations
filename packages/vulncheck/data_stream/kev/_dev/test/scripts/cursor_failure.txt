@@ -1,0 +1,174 @@
+# The stored cursor moves only after every page of a run succeeded.
+#
+# Run 1 (no cursor) collects O1 and O2 and stores the newest _timestamp (2026-12-29).
+# Run 2 asks lastModStartDate=2026-12-29. Page 1 (N1, N1b) is new and has next_cursor,
+#   page 2 answers 401: one error document, and the cursor must stay on 2026-12-29
+#   although N1 (2026-12-30) was already published.
+# Run 3 must therefore ask 2026-12-29 again. Page 2 now succeeds and returns N2 and
+#   the stored record O1, so the run stops and the cursor moves to N1 (2026-12-30).
+#   N2 is only reachable with the old date, which proves run 3 restarted from the
+#   stored cursor. N1 and N1b come again and are rejected as duplicates.
+# Run 4 and later must ask 2026-12-30 (answer: only N1, which stops the run). If the
+#   cursor had not advanced after run 3, the 401 would come again as a second error
+#   document, so -confirm checks that nothing else arrives.
+# Expected documents: O1, O2, N1, N1b, one error document, N2 = 6.
+[!external_stack] skip 'Skipping external stack test.'
+[!exec:jq] skip 'Skipping test requiring absent jq command'
+
+use_stack -profile ${CONFIG_PROFILES}/${PROFILE}
+install_agent -profile ${CONFIG_PROFILES}/${PROFILE} -network_name NETWORK_NAME
+docker_up -profile ${CONFIG_PROFILES}/${PROFILE} -network ${NETWORK_NAME} vulncheck-mock
+add_package -profile ${CONFIG_PROFILES}/${PROFILE}
+add_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} test_config.yaml DATA_STREAM_NAME
+
+get_docs -profile ${CONFIG_PROFILES}/${PROFILE} -want 6 -confirm 60s -timeout 5m ${DATA_STREAM_NAME}
+cp stdout got_docs.json
+
+exec jq '[.hits.hits[]._source | select(.error.message != null)] | length' got_docs.json
+stdout '^1$'
+exec jq -r '[.hits.hits[]._source.error.message // empty] | flatten | .[]' got_docs.json
+stdout 'unauthorized'
+exec jq -r '[.hits.hits[]._source.vulnerability.id // empty] | sort | join(",")' got_docs.json
+stdout '^CVE-2026-6001,CVE-2026-6002,CVE-2026-6003,CVE-2026-6004,CVE-2026-6005$'
+
+remove_package_policy -profile ${CONFIG_PROFILES}/${PROFILE} ${DATA_STREAM_NAME}
+uninstall_agent -profile ${CONFIG_PROFILES}/${PROFILE} -timeout 1m
+docker_down vulncheck-mock
+
+-- test_config.yaml --
+input: cel
+vars: ~
+data_stream:
+  vars:
+    url: http://vulncheck-mock:8080
+    api_token: test-token
+    page_size: 2
+    preserve_original_event: true
+    interval: 10s
+
+-- vulncheck-mock/docker-compose.yml --
+version: '2.3'
+services:
+  vulncheck-mock:
+    image: docker.elastic.co/observability/stream:v0.23.0
+    hostname: vulncheck-mock
+    ports:
+      - 8080
+    environment:
+      PORT: "8080"
+    volumes:
+      - ./config.yml:/config.yml
+    command:
+      - http-server
+      - --addr=:8080
+      - --config=/config.yml
+-- vulncheck-mock/config.yml --
+rules:
+  # Run 4 and later: the cursor advanced to 2026-12-30.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "2026-12-30"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1,\"next_cursor\":\"stale-cursor\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6003\",\"shortDescription\":\"Example vulnerability 6003.\",\"vulnerabilityName\":\"Example Vendor Example Product 6003 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6003\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T02:00:00Z\"}]}"
+  # Runs 2 and 3: the stored cursor still is 2026-12-29.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "2026-12-29"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c9\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6003\",\"shortDescription\":\"Example vulnerability 6003.\",\"vulnerabilityName\":\"Example Vendor Example Product 6003 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6003\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T02:00:00Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6004\",\"shortDescription\":\"Example vulnerability 6004.\",\"vulnerabilityName\":\"Example Vendor Example Product 6004 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6004\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T01:00:00Z\"}]}"
+  # Page 2 fails once (run 2), then succeeds (run 3).
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "2026-12-29"
+      cursor: "c9"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 401
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"error\":true,\"errors\":[\"unauthorized\"]}"
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"stale-cursor\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6005\",\"shortDescription\":\"Example vulnerability 6005.\",\"vulnerabilityName\":\"Example Vendor Example Product 6005 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6005\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T20:00:00Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6001\",\"shortDescription\":\"Example vulnerability 6001.\",\"vulnerabilityName\":\"Example Vendor Example Product 6001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T10:00:00Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "stale-cursor"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 9999\",\"shortDescription\":\"stale cursor must not be followed\",\"vulnerabilityName\":\"Example Vendor Example Product 9999 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-9999\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2027-01-01T00:00:00Z\"}]}"
+  # Run 1.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c1\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6001\",\"shortDescription\":\"Example vulnerability 6001.\",\"vulnerabilityName\":\"Example Vendor Example Product 6001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T10:00:00Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 6002\",\"shortDescription\":\"Example vulnerability 6002.\",\"vulnerabilityName\":\"Example Vendor Example Product 6002 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-6002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-28T10:00:00Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      cursor: "c1"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":0},\"data\":[]}"

@@ -1,0 +1,32 @@
+format_version: 3.6.5
+name: vulncheck
+title: "VulnCheck KEV"
+version: 0.1.0
+source:
+  license: "Elastic-2.0"
+description: "Collect the VulnCheck Known Exploited Vulnerabilities (KEV) catalog with Elastic Agent and keep one up-to-date entry per CVE for enrichment."
+type: integration
+categories:
+  - security
+  - vulnerability_management
+conditions:
+  kibana:
+    version: "^8.19.2 || ^9.0.5"
+  elastic:
+    subscription: "basic"
+icons:
+  - src: /img/vulncheck-icon.svg
+    title: VulnCheck KEV
+    size: 32x32
+    type: image/svg+xml
+policy_templates:
+  - name: vulncheck
+    title: VulnCheck KEV
+    description: Collect the VulnCheck KEV catalog with Elastic Agent.
+    inputs:
+      - type: cel
+        title: Collect VulnCheck KEV via API
+        description: Collect the VulnCheck KEV catalog from the VulnCheck API with Elastic Agent.
+owner:
+  github: elastic/security-service-integrations
+  type: community
