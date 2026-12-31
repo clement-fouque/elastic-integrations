@@ -3,4 +3,4 @@
   changes:
     - description: Initial release. Collect the VulnCheck KEV catalog incrementally and keep a latest-per-CVE lookup index.
       type: enhancement
-      link: https://github.com/elastic/integrations/pull/1 # FIXME Replace with the real PR link
+      link: https://github.com/clement-fouque/elastic-integrations/pull/28
