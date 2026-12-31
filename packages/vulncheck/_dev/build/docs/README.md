@@ -64,7 +64,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 2. Click **Add VulnCheck KEV**.
 3. Paste the token in **API token**.
 4. Set **Interval** (default `15m`).
-5. Optional: set **Initial interval** (for example `30d`) to collect only records modified in that window on the first run. Leave it empty to ingest the whole catalog (about 6,600 records, about 100 MB) on the first run. The API filters on whole UTC days, so the window is rounded to whole days.
+5. Optional: set **Initial interval** (for example `720h` for 30 days; supported units are `h`, `m` and `s`) to collect only records modified in that window on the first run. Leave it empty to ingest the whole catalog (about 6,600 records, about 100 MB) on the first run. The API filters on whole UTC days, so the window is rounded down to a date.
 6. Optional: under advanced options, change **Page size** (1 to 2000, default 100), **HTTP client timeout**, proxy and SSL settings.
 7. Save and deploy the policy to an Elastic Agent.
 
@@ -79,7 +79,7 @@ Elastic Agent must be installed. For more details, check the Elastic Agent [inst
 - No data and `401` in an error document: the token is wrong or not yet active at the VulnCheck edge. Wait up to 30 minutes after creating a token, then check it.
 - `429` responses: the Community tier allows 1,000 requests per minute. The CEL input waits for the `Retry-After` interval and retries.
 - Duplicate document warnings (409): expected. An unchanged record that a poll reads again is rejected as a duplicate by the fingerprint `_id`.
-- Large first run: with `initial_interval` empty, the first run requests the whole catalog. Set `initial_interval` to collect only recent changes.
+- Large first run: with `initial_interval` empty, the first run requests the whole catalog. Set `initial_interval` (for example `720h`) to collect only recent changes. A value that is not a valid duration, such as `30d`, makes the first run write an error document and no request is sent.
 
 ## Performance and scaling
 

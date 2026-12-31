@@ -9,7 +9,7 @@ data_stream:
     api_token: test-token
     interval: 10s
     page_size: 2
-    initial_interval: 30d
+    initial_interval: 720h
     preserve_original_event: true
 assert:
   hit_count: 2

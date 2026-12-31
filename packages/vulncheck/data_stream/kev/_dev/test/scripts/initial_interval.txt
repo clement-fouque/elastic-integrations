@@ -1,4 +1,4 @@
-# With initial_interval 30d the first request carries lastModStartDate set to the
+# With initial_interval 720h the first request carries lastModStartDate set to the
 # UTC date 30 days ago. The mock echoes the received date in the record
 # description and the test compares it with the expected date.
 [!external_stack] skip 'Skipping external stack test.'
@@ -33,7 +33,7 @@ data_stream:
     page_size: 2
     preserve_original_event: true
     interval: 1h
-    initial_interval: 30d
+    initial_interval: 720h
 
 -- vulncheck-mock/docker-compose.yml --
 version: '2.3'

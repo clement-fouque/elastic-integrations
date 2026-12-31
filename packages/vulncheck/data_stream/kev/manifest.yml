@@ -33,7 +33,7 @@ streams:
       - name: initial_interval
         type: text
         title: Initial interval
-        description: Look-back window for the first run, for example `30d` or `72h`. The API filters on whole UTC days, so the window is rounded to whole days. Leave empty to ingest the whole catalog on the first run.
+        description: How far back to look on the first run, as a duration in hours, minutes or seconds, for example `720h`. The API filters on whole UTC days, so the window is rounded down to a date. Leave empty to ingest the whole catalog on the first run.
         multi: false
         required: false
         show_user: true
