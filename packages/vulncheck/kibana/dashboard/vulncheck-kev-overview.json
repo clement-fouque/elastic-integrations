@@ -805,7 +805,7 @@
                             "visualization": {
                                 "layers": [
                                     {
-                                        "layerId": "cfdad3c5-03f6-701b-9c42-1ab3eda0c707",
+                                        "layerId": "c75e5809-b840-ed35-95c0-35777831af15",
                                         "layerType": "data",
                                         "colorMapping": {
                                             "assignments": [],
@@ -842,15 +842,15 @@
                                 "shape": "donut"
                             },
                             "query": {
-                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware\n| SORT kevs DESC\n"
+                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT(*) BY ransomware\n| SORT kevs DESC\n"
                             },
                             "filters": [],
                             "datasourceStates": {
                                 "textBased": {
                                     "layers": {
-                                        "cfdad3c5-03f6-701b-9c42-1ab3eda0c707": {
+                                        "c75e5809-b840-ed35-95c0-35777831af15": {
                                             "query": {
-                                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware\n| SORT kevs DESC\n"
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT(*) BY ransomware\n| SORT kevs DESC\n"
                                             },
                                             "columns": [
                                                 {

@@ -25,6 +25,8 @@ The integration collects one document per VulnCheck KEV record and version, in t
 
 A `latest_kev` transform keeps the newest version of each CVE in the lookup index `logs-vulncheck_latest.kev`. The dashboard reads from that index.
 
+Keep the source data stream (`logs-vulncheck.kev-*`) without a deleting retention: unchanged records are collected only once, and a rebuild of the transform reads them from that data stream.
+
 ### Supported use cases
 
 - Enrich vulnerability scanner findings with `LOOKUP JOIN` on `vulnerability.id`.

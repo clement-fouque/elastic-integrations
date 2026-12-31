@@ -1,9 +1,9 @@
-# A failed evaluation (undecodable response body) drops the run state, like an HTTP
-# error does: the next run starts from the first page instead of resuming an old API
-# cursor.
+# A handled error (undecodable response body, caught by try()) drops the run state,
+# like an HTTP error does: the next run starts from the first page instead of
+# resuming an old API cursor.
 #
 # Run 1 (no stored cursor): page 1 (O1, O2) has next_cursor c1, page 2 answers 200 with
-#   a body that is not JSON. The evaluation fails, one error document is written and
+#   a body that is not JSON. try() handles the error, one error document is written and
 #   the run state (next cursor c1) must be dropped.
 # Run 2 must start fresh (start_cursor="", no cursor parameter). Its page 1 holds the
 #   new record N1 and O1 and has no next_cursor, so the run stops and the cursor moves

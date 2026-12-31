@@ -159,7 +159,7 @@ dashboards:
           query: |
             FROM logs-vulncheck_latest.kev
             | EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, "Unknown")
-            | STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware
+            | STATS kevs = COUNT(*) BY ransomware
             | SORT kevs DESC
           metrics:
             - field: kevs
