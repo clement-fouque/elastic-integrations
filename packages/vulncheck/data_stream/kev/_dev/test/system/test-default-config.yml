@@ -1,0 +1,17 @@
+# Full catalog: five pages-worth of records over four requests. The third page is
+# short but carries next_cursor and must be followed; the run ends on an empty
+# page without next_cursor. The second run (10s later) must stop at the stored
+# _timestamp without following next_cursor (that cursor returns a sentinel record).
+input: cel
+service: vulncheck-full
+wait_for_data_timeout: 2m
+data_stream:
+  vars:
+    url: http://{{Hostname}}:{{Port}}
+    api_token: test-token
+    interval: 10s
+    page_size: 2
+    preserve_original_event: true
+    enable_request_tracer: true
+assert:
+  hit_count: 5

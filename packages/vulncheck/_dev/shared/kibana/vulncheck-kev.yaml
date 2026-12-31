@@ -1,0 +1,216 @@
+# VulnCheck KEV dashboard.
+#
+# Compile with the kb-dashboard version pinned in
+# .github/workflows/validate-yaml-dashboards.requirements.txt:
+#
+#   kb-dashboard compile --input-dir _dev/shared/kibana \
+#     --output-dir kibana/dashboard --format elastic-integrations
+#
+# Every panel reads the latest transform alias logs-vulncheck_latest.kev, which
+# holds the newest version of each KEV record. Its @timestamp is the date the
+# CVE entered the VulnCheck KEV catalog, so the counts and breakdowns set
+# time_field to "" and cover the whole catalog; only the "KEVs added over time"
+# chart and the "Recently added" table follow the dashboard time range.
+#
+# Data source: VulnCheck (https://vulncheck.com), VulnCheck KEV.
+
+.settings: &settings
+  sync:
+    cursor: true
+    tooltips: false
+    colors: false
+  controls:
+    apply_global_timerange: false
+dashboards:
+  - id: vulncheck-kev-overview
+    name: '[Logs VulnCheck] KEV overview'
+    description: >-
+      Overview of the VulnCheck Known Exploited Vulnerabilities (KEV) catalog, one entry per CVE: totals, additions over time, vendors and products, ransomware use, exploitation reported by VulnCheck canaries, CISA overlap and due dates. Data source: VulnCheck (vulncheck.com).
+    minimum_kibana_version: '8.14.0'
+    settings: *settings
+    filters:
+      - field: data_stream.dataset
+        equals: vulncheck.kev
+    controls:
+      - type: options
+        label: Vendor
+        data_view: logs-*
+        field: vulncheck.kev.vendor_project
+      - type: options
+        label: Ransomware use
+        data_view: logs-*
+        field: vulncheck.kev.known_ransomware_campaign_use
+      - type: options
+        label: Canaries
+        data_view: logs-*
+        field: vulncheck.kev.reported_exploited_by_canaries
+    panels:
+      - title: ''
+        hide_title: true
+        size: {w: 48, h: 3}
+        markdown:
+          content: |
+            Data source: [VulnCheck](https://vulncheck.com) KEV catalog. One entry per CVE (newest version).
+      - title: ''
+        hide_title: true
+        size: {w: 12, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id)
+          primary:
+            field: kevs
+            label: Total KEVs
+      - title: ''
+        hide_title: true
+        size: {w: 12, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.reported_exploited_by_canaries == true
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id)
+          primary:
+            field: kevs
+            label: Reported exploited by VulnCheck canaries
+      - title: ''
+        hide_title: true
+        size: {w: 12, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.cisa_date_added IS NOT NULL
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id)
+          primary:
+            field: kevs
+            label: Also listed by CISA
+      - title: ''
+        hide_title: true
+        size: {w: 12, h: 5}
+        esql:
+          type: metric
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.known_ransomware_campaign_use == "Known"
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id)
+          primary:
+            field: kevs
+            label: Linked to ransomware
+      - title: KEVs added over time
+        size: {w: 48, h: 12}
+        esql:
+          type: bar
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id) BY time_bucket = BUCKET(@timestamp, 75, ?_tstart, ?_tend)
+            | SORT time_bucket ASC
+          dimension:
+            field: time_bucket
+            data_type: date
+          metrics:
+            - field: kevs
+              label: KEVs added
+      - title: Top 10 vendors
+        size: {w: 16, h: 14}
+        esql:
+          type: bar
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.vendor_project IS NOT NULL
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id) BY vendor = vulncheck.kev.vendor_project
+            | SORT kevs DESC
+            | LIMIT 10
+          dimension:
+            field: vendor
+            label: Vendor
+          metrics:
+            - field: kevs
+              label: KEVs
+      - title: Top 10 products
+        size: {w: 16, h: 14}
+        esql:
+          type: bar
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.product IS NOT NULL
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id) BY product = vulncheck.kev.product
+            | SORT kevs DESC
+            | LIMIT 10
+          dimension:
+            field: product
+            label: Product
+          metrics:
+            - field: kevs
+              label: KEVs
+      - title: Ransomware use
+        size: {w: 16, h: 14}
+        esql:
+          type: pie
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, "Unknown")
+            | STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware
+            | SORT kevs DESC
+          metrics:
+            - field: kevs
+              label: KEVs
+          breakdowns:
+            - field: ransomware
+              label: Ransomware use
+          appearance:
+            donut: medium
+          legend:
+            visible: show
+      - title: Recently added KEVs (top 20)
+        size: {w: 48, h: 14}
+        esql:
+          type: datatable
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart
+            | SORT @timestamp DESC
+            | LIMIT 20
+            | KEEP @timestamp, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.vulnerability_name
+          breakdowns:
+            - field: '@timestamp'
+              label: Added
+            - field: vulnerability.id
+              label: CVE
+            - field: vulncheck.kev.vendor_project
+              label: Vendor
+            - field: vulncheck.kev.product
+              label: Product
+            - field: vulncheck.kev.vulnerability_name
+              label: Vulnerability
+      - title: Upcoming CISA due dates (next 20)
+        size: {w: 48, h: 14}
+        esql:
+          type: datatable
+          time_field: ''
+          query: |
+            FROM logs-vulncheck_latest.kev
+            | WHERE vulncheck.kev.due_date >= NOW()
+            | SORT vulncheck.kev.due_date ASC
+            | LIMIT 20
+            | KEEP vulncheck.kev.due_date, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.required_action
+          breakdowns:
+            - field: vulncheck.kev.due_date
+              label: Due date
+            - field: vulnerability.id
+              label: CVE
+            - field: vulncheck.kev.vendor_project
+              label: Vendor
+            - field: vulncheck.kev.product
+              label: Product
+            - field: vulncheck.kev.required_action
+              label: Required action

@@ -659,6 +659,7 @@
 /packages/vercel_otel @elastic/obs-signals-integrations-team
 /packages/vsphere @elastic/obs-signals-integrations-team
 /packages/vsphere_otel @elastic/obs-signals-integrations-team
+/packages/vulncheck @elastic/security-service-integrations
 /packages/watchguard_firebox @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/websocket @elastic/security-service-integrations @elastic/sit-crest-contractors
 /packages/websphere_application_server @elastic/obs-signals-integrations-team

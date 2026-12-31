@@ -1,0 +1,1342 @@
+{
+    "attributes": {
+        "title": "[Logs VulnCheck] KEV overview",
+        "description": "Overview of the VulnCheck Known Exploited Vulnerabilities (KEV) catalog, one entry per CVE: totals, additions over time, vendors and products, ransomware use, exploitation reported by VulnCheck canaries, CISA overlap and due dates. Data source: VulnCheck (vulncheck.com).",
+        "panelsJSON": [
+            {
+                "panelIndex": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56",
+                "gridData": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 48,
+                    "h": 3,
+                    "i": "a8fc4e5b-abf9-c7e5-bff7-f442a2fc4f56"
+                },
+                "type": "visualization",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "savedVis": {
+                        "type": "markdown",
+                        "id": "",
+                        "title": "",
+                        "description": "",
+                        "params": {
+                            "fontSize": 12,
+                            "openLinksInNewTab": false,
+                            "markdown": "Data source: [VulnCheck](https://vulncheck.com) KEV catalog. One entry per CVE (newest version).\n"
+                        },
+                        "uiState": {},
+                        "data": {
+                            "aggs": [],
+                            "searchSource": {
+                                "query": {
+                                    "query": "",
+                                    "language": "kuery"
+                                },
+                                "filter": []
+                            }
+                        }
+                    }
+                }
+            },
+            {
+                "panelIndex": "78b5a245-619a-0d6b-c850-66b8e0e2083f",
+                "gridData": {
+                    "x": 0,
+                    "y": 3,
+                    "w": 12,
+                    "h": 5,
+                    "i": "78b5a245-619a-0d6b-c850-66b8e0e2083f"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "e32f0d42-39a6-a8bc-1661-3acedc2f8d00",
+                                "layerType": "data",
+                                "metricAccessor": "73d9776e-cace-a67e-0d90-3efe949ce010",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "e32f0d42-39a6-a8bc-1661-3acedc2f8d00": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "73d9776e-cace-a67e-0d90-3efe949ce010",
+                                                    "label": "Total KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "73d9776e-cace-a67e-0d90-3efe949ce010",
+                                                    "label": "Total KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "1b85af82-57bc-bca5-bca6-bfa00f8733c4",
+                "gridData": {
+                    "x": 12,
+                    "y": 3,
+                    "w": 12,
+                    "h": 5,
+                    "i": "1b85af82-57bc-bca5-bca6-bfa00f8733c4"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "7a0b4441-8690-7875-a8ba-8fa41cbe66f7",
+                                "layerType": "data",
+                                "metricAccessor": "aa46fb16-8d27-9d52-1667-f5075da22745",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.reported_exploited_by_canaries == true\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "7a0b4441-8690-7875-a8ba-8fa41cbe66f7": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.reported_exploited_by_canaries == true\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "aa46fb16-8d27-9d52-1667-f5075da22745",
+                                                    "label": "Reported exploited by VulnCheck canaries",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "aa46fb16-8d27-9d52-1667-f5075da22745",
+                                                    "label": "Reported exploited by VulnCheck canaries",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "1b6ba1f8-bb94-2a6f-a902-1e4f2078f356",
+                "gridData": {
+                    "x": 24,
+                    "y": 3,
+                    "w": 12,
+                    "h": 5,
+                    "i": "1b6ba1f8-bb94-2a6f-a902-1e4f2078f356"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "55363cc0-ddbf-e97a-2946-64b2fedaa3b8",
+                                "layerType": "data",
+                                "metricAccessor": "239c28ce-1803-5792-69f1-e2815c9b036d",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.cisa_date_added IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "55363cc0-ddbf-e97a-2946-64b2fedaa3b8": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.cisa_date_added IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "239c28ce-1803-5792-69f1-e2815c9b036d",
+                                                    "label": "Also listed by CISA",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "239c28ce-1803-5792-69f1-e2815c9b036d",
+                                                    "label": "Also listed by CISA",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "b7877554-08b0-de25-ded5-a53a57e0eb94",
+                "gridData": {
+                    "x": 36,
+                    "y": 3,
+                    "w": 12,
+                    "h": 5,
+                    "i": "b7877554-08b0-de25-ded5-a53a57e0eb94"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "hidePanelTitles": true,
+                    "attributes": {
+                        "title": "",
+                        "visualizationType": "lnsMetric",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layerId": "90a2bd71-fe28-08e8-dd3a-c618547853d6",
+                                "layerType": "data",
+                                "metricAccessor": "e8fc89f6-900f-f44a-7adf-81269f811e30",
+                                "showBar": false,
+                                "applyColorTo": "background"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.known_ransomware_campaign_use == \"Known\"\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "90a2bd71-fe28-08e8-dd3a-c618547853d6": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.known_ransomware_campaign_use == \"Known\"\n| STATS kevs = COUNT_DISTINCT(vulnerability.id)\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "e8fc89f6-900f-f44a-7adf-81269f811e30",
+                                                    "label": "Linked to ransomware",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "e8fc89f6-900f-f44a-7adf-81269f811e30",
+                                                    "label": "Linked to ransomware",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "b002ab53-f91e-6520-367f-8dc82fdc6adf",
+                "gridData": {
+                    "x": 0,
+                    "y": 8,
+                    "w": 48,
+                    "h": 12,
+                    "i": "b002ab53-f91e-6520-367f-8dc82fdc6adf"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "KEVs added over time",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "be66a5f0-73d8-50cc-b3fd-035a22277a4f",
+                                        "accessors": [
+                                            "bd8b5f77-8d1c-8d4c-575b-bab4e735160a"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "42a876a0-15e3-395a-0a00-b1577942ad2f",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "position": "right"
+                                },
+                                "valueLabels": "hide"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY time_bucket = BUCKET(@timestamp, 75, ?_tstart, ?_tend)\n| SORT time_bucket ASC\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "be66a5f0-73d8-50cc-b3fd-035a22277a4f": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY time_bucket = BUCKET(@timestamp, 75, ?_tstart, ?_tend)\n| SORT time_bucket ASC\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "bd8b5f77-8d1c-8d4c-575b-bab4e735160a",
+                                                    "label": "KEVs added",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "time_bucket",
+                                                    "columnId": "42a876a0-15e3-395a-0a00-b1577942ad2f",
+                                                    "label": "time_bucket",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "date",
+                                                        "esType": "date"
+                                                    }
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "bd8b5f77-8d1c-8d4c-575b-bab4e735160a",
+                                                    "label": "KEVs added",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "time_bucket",
+                                                    "columnId": "42a876a0-15e3-395a-0a00-b1577942ad2f",
+                                                    "label": "time_bucket",
+                                                    "customLabel": false,
+                                                    "meta": {
+                                                        "type": "date",
+                                                        "esType": "date"
+                                                    }
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "dd5fafab-eb65-28d6-2cd4-f20ccd20ec36",
+                "gridData": {
+                    "x": 0,
+                    "y": 20,
+                    "w": 16,
+                    "h": 14,
+                    "i": "dd5fafab-eb65-28d6-2cd4-f20ccd20ec36"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 vendors",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "1e7a2b53-4be2-3459-3dbe-0cf13f01c65d",
+                                        "accessors": [
+                                            "5f7d3759-2484-07f6-33f2-91038910f31a"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "85dd54ce-f875-5968-5d53-c57fe33af3dc",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "position": "right"
+                                },
+                                "valueLabels": "hide"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.vendor_project IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY vendor = vulncheck.kev.vendor_project\n| SORT kevs DESC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "1e7a2b53-4be2-3459-3dbe-0cf13f01c65d": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.vendor_project IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY vendor = vulncheck.kev.vendor_project\n| SORT kevs DESC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "5f7d3759-2484-07f6-33f2-91038910f31a",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "vendor",
+                                                    "columnId": "85dd54ce-f875-5968-5d53-c57fe33af3dc",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "5f7d3759-2484-07f6-33f2-91038910f31a",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "vendor",
+                                                    "columnId": "85dd54ce-f875-5968-5d53-c57fe33af3dc",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "dee85bba-3b03-1758-433d-50d8b7eb8b3c",
+                "gridData": {
+                    "x": 16,
+                    "y": 20,
+                    "w": 16,
+                    "h": 14,
+                    "i": "dee85bba-3b03-1758-433d-50d8b7eb8b3c"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Top 10 products",
+                        "visualizationType": "lnsXY",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "d08d9770-83d9-4516-8031-9eed52763cc5",
+                                        "accessors": [
+                                            "5f7d3759-2484-07f6-33f2-91038910f31a"
+                                        ],
+                                        "layerType": "data",
+                                        "seriesType": "bar_stacked",
+                                        "xAccessor": "2fa39c65-d5c3-1a66-fb4b-497639bd4bc9",
+                                        "position": "top",
+                                        "showGridlines": false,
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        }
+                                    }
+                                ],
+                                "preferredSeriesType": "bar_stacked",
+                                "legend": {
+                                    "position": "right"
+                                },
+                                "valueLabels": "hide"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.product IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY product = vulncheck.kev.product\n| SORT kevs DESC\n| LIMIT 10\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "d08d9770-83d9-4516-8031-9eed52763cc5": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.product IS NOT NULL\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY product = vulncheck.kev.product\n| SORT kevs DESC\n| LIMIT 10\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "5f7d3759-2484-07f6-33f2-91038910f31a",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "product",
+                                                    "columnId": "2fa39c65-d5c3-1a66-fb4b-497639bd4bc9",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "5f7d3759-2484-07f6-33f2-91038910f31a",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "product",
+                                                    "columnId": "2fa39c65-d5c3-1a66-fb4b-497639bd4bc9",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "d12b3d8b-d253-740f-8c31-998b4318cce0",
+                "gridData": {
+                    "x": 32,
+                    "y": 20,
+                    "w": 16,
+                    "h": 14,
+                    "i": "d12b3d8b-d253-740f-8c31-998b4318cce0"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Ransomware use",
+                        "visualizationType": "lnsPie",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "layers": [
+                                    {
+                                        "layerId": "cfdad3c5-03f6-701b-9c42-1ab3eda0c707",
+                                        "layerType": "data",
+                                        "colorMapping": {
+                                            "assignments": [],
+                                            "specialAssignments": [
+                                                {
+                                                    "rule": {
+                                                        "type": "other"
+                                                    },
+                                                    "color": {
+                                                        "type": "loop"
+                                                    },
+                                                    "touched": false
+                                                }
+                                            ],
+                                            "paletteId": "eui_amsterdam_color_blind",
+                                            "colorMode": {
+                                                "type": "categorical"
+                                            }
+                                        },
+                                        "primaryGroups": [
+                                            "57039cd8-8e13-16fb-e285-50bb631ff22e"
+                                        ],
+                                        "metrics": [
+                                            "3f84fee9-9e47-bf2d-080e-12d9ca613ec1"
+                                        ],
+                                        "numberDisplay": "percent",
+                                        "categoryDisplay": "default",
+                                        "legendDisplay": "show",
+                                        "legendPosition": "right",
+                                        "nestedLegend": false,
+                                        "emptySizeRatio": 0.5
+                                    }
+                                ],
+                                "shape": "donut"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware\n| SORT kevs DESC\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "cfdad3c5-03f6-701b-9c42-1ab3eda0c707": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| EVAL ransomware = COALESCE(vulncheck.kev.known_ransomware_campaign_use, \"Unknown\")\n| STATS kevs = COUNT_DISTINCT(vulnerability.id) BY ransomware\n| SORT kevs DESC\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "3f84fee9-9e47-bf2d-080e-12d9ca613ec1",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ransomware",
+                                                    "columnId": "57039cd8-8e13-16fb-e285-50bb631ff22e",
+                                                    "label": "Ransomware use",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "kevs",
+                                                    "columnId": "3f84fee9-9e47-bf2d-080e-12d9ca613ec1",
+                                                    "label": "KEVs",
+                                                    "customLabel": true,
+                                                    "meta": {
+                                                        "type": "number",
+                                                        "esType": "long"
+                                                    },
+                                                    "inMetricDimension": true
+                                                },
+                                                {
+                                                    "fieldName": "ransomware",
+                                                    "columnId": "57039cd8-8e13-16fb-e285-50bb631ff22e",
+                                                    "label": "Ransomware use",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "1f09fe31-d158-b3f5-51f8-17a6b224f31b",
+                "gridData": {
+                    "x": 0,
+                    "y": 34,
+                    "w": 48,
+                    "h": 14,
+                    "i": "1f09fe31-d158-b3f5-51f8-17a6b224f31b"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Recently added KEVs (top 20)",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "795fcf73-b048-cfd6-d7e4-f176e79054eb",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "162b9876-e67a-2049-54bf-5f69babd3753",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    }
+                                ],
+                                "layerId": "6ea1a0d9-7baa-9ca7-0bdf-355c19921616",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart\n| SORT @timestamp DESC\n| LIMIT 20\n| KEEP @timestamp, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.vulnerability_name\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "6ea1a0d9-7baa-9ca7-0bdf-355c19921616": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE @timestamp <= ?_tend AND @timestamp > ?_tstart\n| SORT @timestamp DESC\n| LIMIT 20\n| KEEP @timestamp, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.vulnerability_name\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "@timestamp",
+                                                    "columnId": "795fcf73-b048-cfd6-d7e4-f176e79054eb",
+                                                    "label": "Added",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulnerability.id",
+                                                    "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                                    "label": "CVE",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vendor_project",
+                                                    "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.product",
+                                                    "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vulnerability_name",
+                                                    "columnId": "162b9876-e67a-2049-54bf-5f69babd3753",
+                                                    "label": "Vulnerability",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "@timestamp",
+                                                    "columnId": "795fcf73-b048-cfd6-d7e4-f176e79054eb",
+                                                    "label": "Added",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulnerability.id",
+                                                    "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                                    "label": "CVE",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vendor_project",
+                                                    "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.product",
+                                                    "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vulnerability_name",
+                                                    "columnId": "162b9876-e67a-2049-54bf-5f69babd3753",
+                                                    "label": "Vulnerability",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": "@timestamp"
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            },
+            {
+                "panelIndex": "a420807b-9592-96ff-12dc-2d33b0d7fb19",
+                "gridData": {
+                    "x": 0,
+                    "y": 48,
+                    "w": 48,
+                    "h": 14,
+                    "i": "a420807b-9592-96ff-12dc-2d33b0d7fb19"
+                },
+                "type": "lens",
+                "embeddableConfig": {
+                    "enhancements": {
+                        "dynamicActions": {
+                            "events": []
+                        }
+                    },
+                    "attributes": {
+                        "title": "Upcoming CISA due dates (next 20)",
+                        "visualizationType": "lnsDatatable",
+                        "type": "lens",
+                        "references": [],
+                        "state": {
+                            "visualization": {
+                                "columns": [
+                                    {
+                                        "columnId": "792b4b6c-57da-94b8-7960-8c94195faa6b",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    },
+                                    {
+                                        "columnId": "eed4fdb6-8a66-cf84-ca78-5c97808f6830",
+                                        "isTransposed": false,
+                                        "isMetric": false
+                                    }
+                                ],
+                                "layerId": "fb919d01-ae9f-052a-10fc-8e3d81b305ef",
+                                "layerType": "data"
+                            },
+                            "query": {
+                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.due_date >= NOW()\n| SORT vulncheck.kev.due_date ASC\n| LIMIT 20\n| KEEP vulncheck.kev.due_date, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.required_action\n"
+                            },
+                            "filters": [],
+                            "datasourceStates": {
+                                "textBased": {
+                                    "layers": {
+                                        "fb919d01-ae9f-052a-10fc-8e3d81b305ef": {
+                                            "query": {
+                                                "esql": "FROM logs-vulncheck_latest.kev\n| WHERE vulncheck.kev.due_date >= NOW()\n| SORT vulncheck.kev.due_date ASC\n| LIMIT 20\n| KEEP vulncheck.kev.due_date, vulnerability.id, vulncheck.kev.vendor_project, vulncheck.kev.product, vulncheck.kev.required_action\n"
+                                            },
+                                            "columns": [
+                                                {
+                                                    "fieldName": "vulncheck.kev.due_date",
+                                                    "columnId": "792b4b6c-57da-94b8-7960-8c94195faa6b",
+                                                    "label": "Due date",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulnerability.id",
+                                                    "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                                    "label": "CVE",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vendor_project",
+                                                    "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.product",
+                                                    "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.required_action",
+                                                    "columnId": "eed4fdb6-8a66-cf84-ca78-5c97808f6830",
+                                                    "label": "Required action",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "allColumns": [
+                                                {
+                                                    "fieldName": "vulncheck.kev.due_date",
+                                                    "columnId": "792b4b6c-57da-94b8-7960-8c94195faa6b",
+                                                    "label": "Due date",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulnerability.id",
+                                                    "columnId": "83189590-7321-38ac-c010-e8c2b404565e",
+                                                    "label": "CVE",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.vendor_project",
+                                                    "columnId": "1eebb3f8-f3f7-458f-46af-6e2b16481715",
+                                                    "label": "Vendor",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.product",
+                                                    "columnId": "a98e40fd-f1da-9d0c-e3e0-2ee082d65888",
+                                                    "label": "Product",
+                                                    "customLabel": true
+                                                },
+                                                {
+                                                    "fieldName": "vulncheck.kev.required_action",
+                                                    "columnId": "eed4fdb6-8a66-cf84-ca78-5c97808f6830",
+                                                    "label": "Required action",
+                                                    "customLabel": true
+                                                }
+                                            ],
+                                            "timeField": ""
+                                        }
+                                    }
+                                }
+                            },
+                            "internalReferences": [],
+                            "adHocDataViews": {}
+                        }
+                    },
+                    "syncTooltips": false,
+                    "syncColors": false,
+                    "syncCursor": true,
+                    "filters": [],
+                    "query": {
+                        "query": "",
+                        "language": "kuery"
+                    }
+                }
+            }
+        ],
+        "optionsJSON": {
+            "useMargins": true,
+            "syncColors": false,
+            "syncCursor": true,
+            "syncTooltips": false,
+            "hidePanelTitles": false
+        },
+        "kibanaSavedObjectMeta": {
+            "searchSourceJSON": {
+                "filter": [
+                    {
+                        "$state": {
+                            "store": "appState"
+                        },
+                        "meta": {
+                            "disabled": false,
+                            "negate": false,
+                            "alias": null,
+                            "type": "phrase",
+                            "key": "data_stream.dataset",
+                            "field": "data_stream.dataset",
+                            "params": {
+                                "query": "vulncheck.kev"
+                            }
+                        },
+                        "query": {
+                            "match_phrase": {
+                                "data_stream.dataset": "vulncheck.kev"
+                            }
+                        }
+                    }
+                ],
+                "query": {
+                    "query": "",
+                    "language": "kuery"
+                }
+            }
+        },
+        "timeRestore": false,
+        "version": 1,
+        "controlGroupInput": {
+            "chainingSystem": "HIERARCHICAL",
+            "controlStyle": "oneLine",
+            "ignoreParentSettingsJSON": {
+                "ignoreFilters": false,
+                "ignoreQuery": false,
+                "ignoreTimerange": true,
+                "ignoreValidations": false
+            },
+            "panelsJSON": {
+                "65f5f183-ea16-9486-ac0e-59e1b0e7b066": {
+                    "grow": false,
+                    "order": 0,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "65f5f183-ea16-9486-ac0e-59e1b0e7b066",
+                        "dataViewId": "logs-*",
+                        "fieldName": "vulncheck.kev.vendor_project",
+                        "title": "Vendor",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "a0f09bca-c42f-05e2-b446-684e62dca972": {
+                    "grow": false,
+                    "order": 1,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "a0f09bca-c42f-05e2-b446-684e62dca972",
+                        "dataViewId": "logs-*",
+                        "fieldName": "vulncheck.kev.known_ransomware_campaign_use",
+                        "title": "Ransomware use",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                },
+                "8ab2efed-1720-a844-d7c6-bb010153bdf9": {
+                    "grow": false,
+                    "order": 2,
+                    "width": "medium",
+                    "type": "optionsListControl",
+                    "explicitInput": {
+                        "id": "8ab2efed-1720-a844-d7c6-bb010153bdf9",
+                        "dataViewId": "logs-*",
+                        "fieldName": "vulncheck.kev.reported_exploited_by_canaries",
+                        "title": "Canaries",
+                        "searchTechnique": "prefix",
+                        "selectedOptions": [],
+                        "sort": {
+                            "by": "_count",
+                            "direction": "desc"
+                        }
+                    }
+                }
+            },
+            "showApplySelections": false
+        }
+    },
+    "coreMigrationVersion": "8.8.0",
+    "created_at": "2023-10-01T00:00:00Z",
+    "created_by": "admin",
+    "id": "vulncheck-kev-overview",
+    "managed": false,
+    "references": [
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_65f5f183-ea16-9486-ac0e-59e1b0e7b066:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_a0f09bca-c42f-05e2-b446-684e62dca972:optionsListDataView"
+        },
+        {
+            "type": "index-pattern",
+            "id": "logs-*",
+            "name": "controlGroup_8ab2efed-1720-a844-d7c6-bb010153bdf9:optionsListDataView"
+        }
+    ],
+    "type": "dashboard",
+    "typeMigrationVersion": "10.2.0",
+    "updated_at": "2023-10-01T00:00:00Z",
+    "updated_by": "admin",
+    "version": "1"
+}

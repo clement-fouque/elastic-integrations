@@ -1,0 +1,52 @@
+rules:
+  # The first request must carry lastModStartDate as a YYYY-MM-DD date. Without it the mock returns a sentinel record.
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "{d:[0-9]{4}-[0-9]{2}-[0-9]{2}}"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":2,\"next_cursor\":\"c1\"},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 3001\",\"shortDescription\":\"Example vulnerability 3001.\",\"vulnerabilityName\":\"Example Vendor Example Product 3001 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-3001\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T10:00:00.5Z\"},{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 3002\",\"shortDescription\":\"Example vulnerability 3002.\",\"vulnerabilityName\":\"Example Vendor Example Product 3002 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-3002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-29T10:00:00.5Z\"}]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      lastModStartDate: "{d:[0-9]{4}-[0-9]{2}-[0-9]{2}}"
+      cursor: "c1"
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":0},\"data\":[]}"
+  - path: /v3/index/vulncheck-kev
+    methods: [GET]
+    query_params:
+      limit: "2"
+      sort: "_timestamp"
+      order: "desc"
+      start_cursor: ""
+    request_headers:
+      Authorization:
+        - "Bearer test-token"
+    responses:
+      - status_code: 200
+        headers:
+          Content-Type:
+            - "application/json"
+        body: "{\"_benchmark\":0.5,\"_meta\":{\"index\":\"vulncheck-kev\",\"total_documents\":1},\"data\":[{\"vendorProject\":\"Example Vendor\",\"product\":\"Example Product 9004\",\"shortDescription\":\"sentinel record that must never be collected\",\"vulnerabilityName\":\"Example Vendor Example Product 9004 Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2026-9004\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2026-12-01T00:00:00Z\",\"updated_at\":\"2026-12-01T00:00:00Z\",\"_timestamp\":\"2026-12-30T11:00:00Z\"}]}"

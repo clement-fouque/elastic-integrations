@@ -1,0 +1,406 @@
+{
+    "expected": [
+        {
+            "@timestamp": "2022-06-09T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"SAP\",\"product\":\"NetWeaver\",\"shortDescription\":\"SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.\",\"vulnerabilityName\":\"SAP NetWeaver SQL Injection Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2016-2386\"],\"cwes\":[\"CWE-89\"],\"vulncheck_xdb\":[{\"xdb_id\":\"a00000000001\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000001\",\"date_added\":\"2018-01-10T09:16:48Z\",\"exploit_type\":\"initial-access\",\"clone_ssh_url\":\"git@github.com:example-user-1/example-exploit-1.git\"},{\"xdb_id\":\"a00000000002\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000002\",\"date_added\":\"2020-08-13T12:07:09Z\",\"exploit_type\":\"info-leak\",\"clone_ssh_url\":\"git@github.com:example-user-2/example-exploit-2.git\"}],\"vulncheck_reported_exploitation\":[{\"url\":\"https://example.com/reports/report-1\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-2\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-3\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-4\",\"date_added\":\"2024-04-17T00:00:00Z\"}],\"reported_exploited_by_vulncheck_canaries\":false,\"dueDate\":\"2022-06-30T00:00:00Z\",\"cisa_date_added\":\"2022-06-09T00:00:00Z\",\"date_added\":\"2022-06-09T00:00:00Z\",\"updated_at\":\"2022-06-09T00:00:00Z\",\"_timestamp\":\"2026-12-03T16:01:50.69308018Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cisa_date_added": "2022-06-09T00:00:00Z",
+                    "cve": [
+                        "CVE-2016-2386"
+                    ],
+                    "cwes": [
+                        "CWE-89"
+                    ],
+                    "date_added": "2022-06-09T00:00:00Z",
+                    "due_date": "2022-06-30T00:00:00Z",
+                    "known_ransomware_campaign_use": "Unknown",
+                    "product": "NetWeaver",
+                    "reported_exploitation": [
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-1"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-2"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-3"
+                        },
+                        {
+                            "date_added": "2024-04-17T00:00:00Z",
+                            "url": "https://example.com/reports/report-4"
+                        }
+                    ],
+                    "reported_exploited_by_canaries": false,
+                    "required_action": "Apply updates per vendor instructions.",
+                    "timestamp": "2026-12-03T16:01:50.69308018Z",
+                    "updated_at": "2022-06-09T00:00:00Z",
+                    "vendor_project": "SAP",
+                    "vulnerability_name": "SAP NetWeaver SQL Injection Vulnerability",
+                    "xdb": [
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-1/example-exploit-1.git",
+                            "date_added": "2018-01-10T09:16:48Z",
+                            "exploit_type": "initial-access",
+                            "xdb_id": "a00000000001",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000001"
+                        },
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-2/example-exploit-2.git",
+                            "date_added": "2020-08-13T12:07:09Z",
+                            "exploit_type": "info-leak",
+                            "xdb_id": "a00000000002",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000002"
+                        }
+                    ]
+                }
+            },
+            "vulnerability": {
+                "description": "SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.",
+                "enumeration": "CVE",
+                "id": "CVE-2016-2386",
+                "reference": "https://console.vulncheck.com/cve/CVE-2016-2386"
+            }
+        },
+        {
+            "@timestamp": "2025-06-29T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"Fortinet\",\"product\":\"fortiswitchmanager\",\"shortDescription\":\"A relative path traversal vulnerability [CWE-23] in Fortinet FortiOS version 7.2.0 through 7.2.2, 7.0.0 through 7.0.8 and before 6.4.10, FortiProxy version 7.2.0 through 7.2.1, 7.0.0 through 7.0.7 and before 2.0.10, FortiSwitchManager 7.2.0 and before 7.0.0  allows an authenticated attacker to read and write files on the underlying Linux system via crafted HTTP requests.\",\"vulnerabilityName\":\"Fortinet fortiswitchmanager Relative Path Traversal\",\"required_action\":\"Apply remediations or mitigations per vendor instructions or discontinue use of the product if remediation or mitigations are unavailable.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2022-41335\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[{\"url\":\"https://example.com/reports/report-5\",\"date_added\":\"2025-06-29T00:00:00Z\"}],\"reported_exploited_by_vulncheck_canaries\":false,\"date_added\":\"2025-06-29T00:00:00Z\",\"updated_at\":\"2025-06-29T00:00:00Z\",\"_timestamp\":\"2026-08-18T17:53:51.237806914Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cve": [
+                        "CVE-2022-41335"
+                    ],
+                    "date_added": "2025-06-29T00:00:00Z",
+                    "known_ransomware_campaign_use": "Unknown",
+                    "product": "fortiswitchmanager",
+                    "reported_exploitation": [
+                        {
+                            "date_added": "2025-06-29T00:00:00Z",
+                            "url": "https://example.com/reports/report-5"
+                        }
+                    ],
+                    "reported_exploited_by_canaries": false,
+                    "required_action": "Apply remediations or mitigations per vendor instructions or discontinue use of the product if remediation or mitigations are unavailable.",
+                    "timestamp": "2026-08-18T17:53:51.237806914Z",
+                    "updated_at": "2025-06-29T00:00:00Z",
+                    "vendor_project": "Fortinet",
+                    "vulnerability_name": "Fortinet fortiswitchmanager Relative Path Traversal"
+                }
+            },
+            "vulnerability": {
+                "description": "A relative path traversal vulnerability [CWE-23] in Fortinet FortiOS version 7.2.0 through 7.2.2, 7.0.0 through 7.0.8 and before 6.4.10, FortiProxy version 7.2.0 through 7.2.1, 7.0.0 through 7.0.7 and before 2.0.10, FortiSwitchManager 7.2.0 and before 7.0.0  allows an authenticated attacker to read and write files on the underlying Linux system via crafted HTTP requests.",
+                "enumeration": "CVE",
+                "id": "CVE-2022-41335",
+                "reference": "https://console.vulncheck.com/cve/CVE-2022-41335"
+            }
+        },
+        {
+            "@timestamp": "2021-12-06T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"Apache\",\"product\":\"Log4j2\",\"shortDescription\":\"Apache Log4j2 contains a vulnerability where JNDI features do not protect against attacker-controlled JNDI-related endpoints, allowing for remote code execution.\",\"vulnerabilityName\":\"Apache Log4j2 Remote Code Execution Vulnerability\",\"required_action\":\"For all affected software assets for which updates exist, the only acceptable remediation actions are: 1) Apply updates; OR 2) remove affected assets from agency networks. Temporary mitigations using one of the measures provided at https://example.com/mitigation-measures are only acceptable until updates are available.\",\"knownRansomwareCampaignUse\":\"Known\",\"cve\":[\"CVE-2021-44228\"],\"cwes\":[\"CWE-20\",\"CWE-400\",\"CWE-502\"],\"vulncheck_xdb\":[{\"xdb_id\":\"a00000000003\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000003\",\"date_added\":\"0001-01-01T00:00:00Z\",\"exploit_type\":\"initial-access\",\"clone_ssh_url\":\"git@github.com:example-user-3/example-exploit-3.git\"},{\"xdb_id\":\"a00000000004\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000004\",\"date_added\":\"2017-01-02T00:52:45Z\",\"exploit_type\":\"initial-access\",\"clone_ssh_url\":\"git@github.com:example-user-4/example-exploit-4.git\"}],\"vulncheck_reported_exploitation\":[{\"url\":\"https://example.com/reports/report-6\",\"date_added\":\"2021-12-06T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-7\",\"date_added\":\"2021-12-10T00:00:00Z\"}],\"reported_exploited_by_vulncheck_canaries\":true,\"dueDate\":\"2021-12-24T00:00:00Z\",\"cisa_date_added\":\"2021-12-10T00:00:00Z\",\"date_added\":\"2021-12-06T00:00:00Z\",\"updated_at\":\"2021-12-06T00:00:00Z\",\"_timestamp\":\"2026-12-30T18:31:51.011941505Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cisa_date_added": "2021-12-10T00:00:00Z",
+                    "cve": [
+                        "CVE-2021-44228"
+                    ],
+                    "cwes": [
+                        "CWE-20",
+                        "CWE-400",
+                        "CWE-502"
+                    ],
+                    "date_added": "2021-12-06T00:00:00Z",
+                    "due_date": "2021-12-24T00:00:00Z",
+                    "known_ransomware_campaign_use": "Known",
+                    "product": "Log4j2",
+                    "reported_exploitation": [
+                        {
+                            "date_added": "2021-12-06T00:00:00Z",
+                            "url": "https://example.com/reports/report-6"
+                        },
+                        {
+                            "date_added": "2021-12-10T00:00:00Z",
+                            "url": "https://example.com/reports/report-7"
+                        }
+                    ],
+                    "reported_exploited_by_canaries": true,
+                    "required_action": "For all affected software assets for which updates exist, the only acceptable remediation actions are: 1) Apply updates; OR 2) remove affected assets from agency networks. Temporary mitigations using one of the measures provided at https://example.com/mitigation-measures are only acceptable until updates are available.",
+                    "timestamp": "2026-12-30T18:31:51.011941505Z",
+                    "updated_at": "2021-12-06T00:00:00Z",
+                    "vendor_project": "Apache",
+                    "vulnerability_name": "Apache Log4j2 Remote Code Execution Vulnerability",
+                    "xdb": [
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-3/example-exploit-3.git",
+                            "date_added": "0001-01-01T00:00:00Z",
+                            "exploit_type": "initial-access",
+                            "xdb_id": "a00000000003",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000003"
+                        },
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-4/example-exploit-4.git",
+                            "date_added": "2017-01-02T00:52:45Z",
+                            "exploit_type": "initial-access",
+                            "xdb_id": "a00000000004",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000004"
+                        }
+                    ]
+                }
+            },
+            "vulnerability": {
+                "description": "Apache Log4j2 contains a vulnerability where JNDI features do not protect against attacker-controlled JNDI-related endpoints, allowing for remote code execution.",
+                "enumeration": "CVE",
+                "id": "CVE-2021-44228",
+                "reference": "https://console.vulncheck.com/cve/CVE-2021-44228"
+            }
+        },
+        {
+            "@timestamp": "2022-06-09T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"SAP\",\"product\":\"NetWeaver\",\"shortDescription\":\"SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.\",\"vulnerabilityName\":\"SAP NetWeaver SQL Injection Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2016-2386\"],\"cwes\":[\"CWE-89\"],\"vulncheck_xdb\":[{\"xdb_id\":\"a00000000001\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000001\",\"date_added\":\"2018-01-10T09:16:48Z\",\"exploit_type\":\"initial-access\",\"clone_ssh_url\":\"git@github.com:example-user-1/example-exploit-1.git\"},{\"xdb_id\":\"a00000000002\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000002\",\"date_added\":\"2020-08-13T12:07:09Z\",\"exploit_type\":\"info-leak\",\"clone_ssh_url\":\"git@github.com:example-user-2/example-exploit-2.git\"}],\"vulncheck_reported_exploitation\":[{\"url\":\"https://example.com/reports/report-1\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-2\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-3\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-4\",\"date_added\":\"2024-04-17T00:00:00Z\"}],\"reported_exploited_by_vulncheck_canaries\":false,\"dueDate\":\"2022-06-30T00:00:00Z\",\"cisa_date_added\":\"2022-06-09T00:00:00Z\",\"date_added\":\"2022-06-09T00:00:00Z\",\"updated_at\":\"2022-06-09T00:00:00Z\",\"_timestamp\":\"2026-12-03T16:01:50.69308018Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cisa_date_added": "2022-06-09T00:00:00Z",
+                    "cve": [
+                        "CVE-2016-2386"
+                    ],
+                    "cwes": [
+                        "CWE-89"
+                    ],
+                    "date_added": "2022-06-09T00:00:00Z",
+                    "due_date": "2022-06-30T00:00:00Z",
+                    "known_ransomware_campaign_use": "Unknown",
+                    "product": "NetWeaver",
+                    "reported_exploitation": [
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-1"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-2"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-3"
+                        },
+                        {
+                            "date_added": "2024-04-17T00:00:00Z",
+                            "url": "https://example.com/reports/report-4"
+                        }
+                    ],
+                    "reported_exploited_by_canaries": false,
+                    "required_action": "Apply updates per vendor instructions.",
+                    "timestamp": "2026-12-03T16:01:50.69308018Z",
+                    "updated_at": "2022-06-09T00:00:00Z",
+                    "vendor_project": "SAP",
+                    "vulnerability_name": "SAP NetWeaver SQL Injection Vulnerability",
+                    "xdb": [
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-1/example-exploit-1.git",
+                            "date_added": "2018-01-10T09:16:48Z",
+                            "exploit_type": "initial-access",
+                            "xdb_id": "a00000000001",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000001"
+                        },
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-2/example-exploit-2.git",
+                            "date_added": "2020-08-13T12:07:09Z",
+                            "exploit_type": "info-leak",
+                            "xdb_id": "a00000000002",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000002"
+                        }
+                    ]
+                }
+            },
+            "vulnerability": {
+                "description": "SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.",
+                "enumeration": "CVE",
+                "id": "CVE-2016-2386",
+                "reference": "https://console.vulncheck.com/cve/CVE-2016-2386"
+            }
+        },
+        {
+            "@timestamp": "2022-06-09T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"SAP\",\"product\":\"NetWeaver\",\"shortDescription\":\"SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.\",\"vulnerabilityName\":\"SAP NetWeaver SQL Injection Vulnerability\",\"required_action\":\"Apply updates per vendor instructions.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2016-2386\"],\"cwes\":[\"CWE-89\",\"CWE-20\"],\"vulncheck_xdb\":[{\"xdb_id\":\"a00000000001\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000001\",\"date_added\":\"2018-01-10T09:16:48Z\",\"exploit_type\":\"initial-access\",\"clone_ssh_url\":\"git@github.com:example-user-1/example-exploit-1.git\"},{\"xdb_id\":\"a00000000002\",\"xdb_url\":\"https://vulncheck.com/xdb/a00000000002\",\"date_added\":\"2020-08-13T12:07:09Z\",\"exploit_type\":\"info-leak\",\"clone_ssh_url\":\"git@github.com:example-user-2/example-exploit-2.git\"}],\"vulncheck_reported_exploitation\":[{\"url\":\"https://example.com/reports/report-1\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-2\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-3\",\"date_added\":\"2022-06-09T00:00:00Z\"},{\"url\":\"https://example.com/reports/report-4\",\"date_added\":\"2024-04-17T00:00:00Z\"}],\"reported_exploited_by_vulncheck_canaries\":false,\"dueDate\":\"2022-06-30T00:00:00Z\",\"cisa_date_added\":\"2022-06-09T00:00:00Z\",\"date_added\":\"2022-06-09T00:00:00Z\",\"updated_at\":\"2022-06-09T00:00:00Z\",\"_timestamp\":\"2026-12-31T08:15:30.123456Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cisa_date_added": "2022-06-09T00:00:00Z",
+                    "cve": [
+                        "CVE-2016-2386"
+                    ],
+                    "cwes": [
+                        "CWE-89",
+                        "CWE-20"
+                    ],
+                    "date_added": "2022-06-09T00:00:00Z",
+                    "due_date": "2022-06-30T00:00:00Z",
+                    "known_ransomware_campaign_use": "Unknown",
+                    "product": "NetWeaver",
+                    "reported_exploitation": [
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-1"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-2"
+                        },
+                        {
+                            "date_added": "2022-06-09T00:00:00Z",
+                            "url": "https://example.com/reports/report-3"
+                        },
+                        {
+                            "date_added": "2024-04-17T00:00:00Z",
+                            "url": "https://example.com/reports/report-4"
+                        }
+                    ],
+                    "reported_exploited_by_canaries": false,
+                    "required_action": "Apply updates per vendor instructions.",
+                    "timestamp": "2026-12-31T08:15:30.123456Z",
+                    "updated_at": "2022-06-09T00:00:00Z",
+                    "vendor_project": "SAP",
+                    "vulnerability_name": "SAP NetWeaver SQL Injection Vulnerability",
+                    "xdb": [
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-1/example-exploit-1.git",
+                            "date_added": "2018-01-10T09:16:48Z",
+                            "exploit_type": "initial-access",
+                            "xdb_id": "a00000000001",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000001"
+                        },
+                        {
+                            "clone_ssh_url": "git@github.com:example-user-2/example-exploit-2.git",
+                            "date_added": "2020-08-13T12:07:09Z",
+                            "exploit_type": "info-leak",
+                            "xdb_id": "a00000000002",
+                            "xdb_url": "https://vulncheck.com/xdb/a00000000002"
+                        }
+                    ]
+                }
+            },
+            "vulnerability": {
+                "description": "SQL injection vulnerability in the UDDI server in SAP NetWeaver J2EE Engine 7.40 allows remote attackers to execute arbitrary SQL commands via unspecified vectors.",
+                "enumeration": "CVE",
+                "id": "CVE-2016-2386",
+                "reference": "https://console.vulncheck.com/cve/CVE-2016-2386"
+            }
+        },
+        {
+            "@timestamp": "2020-02-02T00:00:00.000Z",
+            "ecs": {
+                "version": "9.5.0"
+            },
+            "event": {
+                "category": [
+                    "vulnerability"
+                ],
+                "kind": "enrichment",
+                "original": "{\"vendorProject\":\"\",\"product\":\"\",\"shortDescription\":\"A relative path traversal vulnerability [CWE-23] in Fortinet FortiOS version 7.2.0 through 7.2.2, 7.0.0 through 7.0.8 and before 6.4.10, FortiProxy version 7.2.0 through 7.2.1, 7.0.0 through 7.0.7 and before 2.0.10, FortiSwitchManager 7.2.0 and before 7.0.0  allows an authenticated attacker to read and write files on the underlying Linux system via crafted HTTP requests.\",\"vulnerabilityName\":\"Fortinet fortiswitchmanager Relative Path Traversal\",\"required_action\":\"Apply remediations or mitigations per vendor instructions or discontinue use of the product if remediation or mitigations are unavailable.\",\"knownRansomwareCampaignUse\":\"Unknown\",\"cve\":[\"CVE-2020-0001\",\"CVE-2020-0002\"],\"cwes\":[],\"vulncheck_xdb\":[],\"vulncheck_reported_exploitation\":[],\"reported_exploited_by_vulncheck_canaries\":true,\"date_added\":\"2020-02-02T00:00:00Z\",\"updated_at\":\"2020-02-02T00:00:00Z\",\"_timestamp\":\"2026-11-02T09:00:01.1234567Z\"}",
+                "type": [
+                    "info"
+                ]
+            },
+            "tags": [
+                "preserve_original_event"
+            ],
+            "vulncheck": {
+                "kev": {
+                    "cve": [
+                        "CVE-2020-0001",
+                        "CVE-2020-0002"
+                    ],
+                    "date_added": "2020-02-02T00:00:00Z",
+                    "known_ransomware_campaign_use": "Unknown",
+                    "reported_exploited_by_canaries": true,
+                    "required_action": "Apply remediations or mitigations per vendor instructions or discontinue use of the product if remediation or mitigations are unavailable.",
+                    "timestamp": "2026-11-02T09:00:01.1234567Z",
+                    "updated_at": "2020-02-02T00:00:00Z",
+                    "vulnerability_name": "Fortinet fortiswitchmanager Relative Path Traversal"
+                }
+            },
+            "vulnerability": {
+                "description": "A relative path traversal vulnerability [CWE-23] in Fortinet FortiOS version 7.2.0 through 7.2.2, 7.0.0 through 7.0.8 and before 6.4.10, FortiProxy version 7.2.0 through 7.2.1, 7.0.0 through 7.0.7 and before 2.0.10, FortiSwitchManager 7.2.0 and before 7.0.0  allows an authenticated attacker to read and write files on the underlying Linux system via crafted HTTP requests.",
+                "enumeration": "CVE",
+                "id": "CVE-2020-0001",
+                "reference": "https://console.vulncheck.com/cve/CVE-2020-0001"
+            }
+        }
+    ]
+}

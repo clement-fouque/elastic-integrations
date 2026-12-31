@@ -1,0 +1,72 @@
+- name: vulncheck.kev
+  type: group
+  description: Fields of the VulnCheck Known Exploited Vulnerabilities (KEV) catalog record.
+  fields:
+    - name: cve
+      type: keyword
+      description: All CVE ids of the record. `vulnerability.id` holds the first one.
+    - name: vendor_project
+      type: keyword
+      description: Vendor or project that owns the affected product.
+    - name: product
+      type: keyword
+      description: Affected product.
+    - name: vulnerability_name
+      type: keyword
+      description: Name of the vulnerability.
+    - name: required_action
+      type: keyword
+      description: Action required to address the vulnerability.
+    - name: known_ransomware_campaign_use
+      type: keyword
+      description: "`Known` if the vulnerability is known to be used in ransomware campaigns, `Unknown` otherwise."
+    - name: cwes
+      type: keyword
+      description: CWE ids associated with the vulnerability.
+    - name: reported_exploited_by_canaries
+      type: boolean
+      description: Whether VulnCheck canaries reported exploitation of the vulnerability.
+    - name: due_date
+      type: date
+      description: CISA due date for the required action. Only set on records that are also listed by CISA.
+    - name: cisa_date_added
+      type: date
+      description: Date the vulnerability was added to the CISA KEV catalog. Only set on records that are also listed by CISA.
+    - name: date_added
+      type: date
+      description: Date the vulnerability was added to the VulnCheck KEV catalog.
+    - name: updated_at
+      type: date
+      description: Update date reported by the API. It equals `date_added` on every measured record.
+    - name: timestamp
+      type: date_nanos
+      description: Last modified time of the record in the VulnCheck index (`_timestamp`), with up to nanosecond precision.
+    - name: xdb
+      type: group
+      description: Exploit references (XDB) known for the vulnerability.
+      fields:
+        - name: xdb_id
+          type: keyword
+          description: XDB identifier.
+        - name: xdb_url
+          type: keyword
+          description: XDB URL.
+        - name: date_added
+          type: date
+          description: Date the exploit reference was added.
+        - name: exploit_type
+          type: keyword
+          description: Type of exploit.
+        - name: clone_ssh_url
+          type: keyword
+          description: SSH clone URL of the exploit repository.
+    - name: reported_exploitation
+      type: group
+      description: Evidence links reporting exploitation of the vulnerability.
+      fields:
+        - name: url
+          type: keyword
+          description: URL of the report.
+        - name: date_added
+          type: date
+          description: Date the report was added.

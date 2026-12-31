@@ -1,0 +1,172 @@
+---
+description: Pipeline for processing VulnCheck KEV catalog records.
+processors:
+  - set:
+      tag: set_ecs_version_6f1c3b72
+      field: ecs.version
+      value: '9.5.0'
+  - fail:
+      tag: data_collection_error_9a4e07d1
+      if: ctx.error?.message != null && ctx.message == null && ctx.event?.original == null
+      message: error message set and no data to process.
+  - set:
+      tag: set_event_kind_2b8d5e40
+      field: event.kind
+      value: enrichment
+  - set:
+      tag: set_event_category_c7a19f63
+      field: event.category
+      value: [vulnerability]
+  - set:
+      tag: set_event_type_5d02be18
+      field: event.type
+      value: [info]
+  - rename:
+      tag: rename_message_to_event_original_e3f48a05
+      field: message
+      target_field: event.original
+      ignore_missing: true
+      if: ctx.event?.original == null
+  - remove:
+      tag: remove_message_4c9b7d26
+      field: message
+      ignore_missing: true
+      if: ctx.event?.original != null
+      description: The `message` field is no longer required if the document has an `event.original` field.
+  - json:
+      tag: json_event_original_to_vulncheck_kev_b05e1a97
+      field: event.original
+      target_field: vulncheck.kev
+  - rename:
+      tag: rename_timestamp_to_vulncheck_kev_timestamp_71d3c8e2
+      field: vulncheck.kev._timestamp
+      target_field: vulncheck.kev.timestamp
+      ignore_missing: true
+  - set:
+      tag: set_vulnerability_id_from_cve_a8e6f031
+      field: vulnerability.id
+      copy_from: vulncheck.kev.cve.0
+      ignore_empty_value: true
+      if: ctx.vulncheck?.kev?.cve instanceof List && ctx.vulncheck.kev.cve.size() > 0
+  - set:
+      tag: set_vulnerability_enumeration_3e9d4b50
+      field: vulnerability.enumeration
+      value: CVE
+      if: ctx.vulnerability?.id != null
+  - set:
+      tag: set_vulnerability_reference_d41f7c89
+      field: vulnerability.reference
+      value: https://console.vulncheck.com/cve/{{{vulnerability.id}}}
+      if: ctx.vulnerability?.id != null
+  - rename:
+      tag: rename_shortDescription_to_vulnerability_description_0b6a82fd
+      field: vulncheck.kev.shortDescription
+      target_field: vulnerability.description
+      ignore_missing: true
+  - fingerprint:
+      tag: fingerprint_to_id_f92c05ae
+      fields:
+        - vulnerability.id
+        - vulncheck.kev.timestamp
+      target_field: _id
+      ignore_missing: true
+      if: ctx.vulnerability?.id != null && ctx.vulncheck?.kev?.timestamp != null
+  - rename:
+      tag: rename_vendorProject_to_vendor_project_8c71e4d3
+      field: vulncheck.kev.vendorProject
+      target_field: vulncheck.kev.vendor_project
+      ignore_missing: true
+  - rename:
+      tag: rename_vulnerabilityName_to_vulnerability_name_26ab9f07
+      field: vulncheck.kev.vulnerabilityName
+      target_field: vulncheck.kev.vulnerability_name
+      ignore_missing: true
+  - rename:
+      tag: rename_knownRansomwareCampaignUse_to_known_ransomware_campaign_use_e5d80c14
+      field: vulncheck.kev.knownRansomwareCampaignUse
+      target_field: vulncheck.kev.known_ransomware_campaign_use
+      ignore_missing: true
+  - rename:
+      tag: rename_dueDate_to_due_date_93f1b6a8
+      field: vulncheck.kev.dueDate
+      target_field: vulncheck.kev.due_date
+      ignore_missing: true
+  - rename:
+      tag: rename_vulncheck_xdb_to_xdb_1d47e0c5
+      field: vulncheck.kev.vulncheck_xdb
+      target_field: vulncheck.kev.xdb
+      ignore_missing: true
+  - rename:
+      tag: rename_vulncheck_reported_exploitation_to_reported_exploitation_a0c93d72
+      field: vulncheck.kev.vulncheck_reported_exploitation
+      target_field: vulncheck.kev.reported_exploitation
+      ignore_missing: true
+  - rename:
+      tag: rename_reported_exploited_by_vulncheck_canaries_to_reported_exploited_by_canaries_5f2e8b19
+      field: vulncheck.kev.reported_exploited_by_vulncheck_canaries
+      target_field: vulncheck.kev.reported_exploited_by_canaries
+      ignore_missing: true
+  - date:
+      tag: date_vulncheck_kev_date_added_to_timestamp_c68b04e7
+      field: vulncheck.kev.date_added
+      target_field: '@timestamp'
+      formats:
+        - ISO8601
+      if: ctx.vulncheck?.kev?.date_added != null
+      on_failure:
+        - append:
+            tag: append_error_message_44d9a1fc
+            field: error.message
+            value: "fail-{{{ _ingest.on_failure_processor_tag }}}"
+        - fail:
+            tag: fail_processor_ingest_failure_processor_type_b83f6e20
+            message: "Processor {{{ _ingest.on_failure_processor_type }}} with tag {{{ _ingest.on_failure_processor_tag }}} in pipeline {{{ _ingest.on_failure_pipeline }}} failed with message: {{{ _ingest.on_failure_message }}}"
+  - remove:
+      tag: remove_event_original_unless_preserved_7b30d5c1
+      field: event.original
+      ignore_missing: true
+      if: ctx.tags == null || !ctx.tags.contains('preserve_original_event')
+  - script:
+      tag: remove_null_empty_values_recursively_e1a58f93
+      description: Remove null and empty values recursively.
+      lang: painless
+      source: |-
+        boolean drop(Object o) {
+          if (o == null || o == '') {
+            return true;
+          } else if (o instanceof Map) {
+            ((Map) o).values().removeIf(v -> drop(v));
+            return (((Map) o).size() == 0);
+          } else if (o instanceof List) {
+            ((List) o).removeIf(v -> drop(v));
+            return (((List) o).length == 0);
+          }
+          return false;
+        }
+        drop(ctx);
+      on_failure:
+        - append:
+            tag: append_error_message_0d6c2b87
+            field: error.message
+            value: "fail-{{{ _ingest.on_failure_processor_tag }}}"
+        - fail:
+            tag: fail_processor_ingest_failure_processor_type_92e4a7f5
+            message: "Processor {{{ _ingest.on_failure_processor_type }}} with tag {{{ _ingest.on_failure_processor_tag }}} in pipeline {{{ _ingest.on_failure_pipeline }}} failed with message: {{{ _ingest.on_failure_message }}}"
+on_failure:
+  - set:
+      tag: set_event_kind_pipeline_error_a35d9e08
+      field: event.kind
+      value: pipeline_error
+  - append:
+      tag: append_tags_preserve_original_event_6c17f2b4
+      field: tags
+      value: preserve_original_event
+      allow_duplicates: false
+  - append:
+      tag: append_error_message_f8e30a46
+      field: error.message
+      value: >-
+        Processor {{{ _ingest.on_failure_processor_type }}}
+        with tag {{{ _ingest.on_failure_processor_tag }}}
+        in pipeline {{{ _ingest.pipeline }}}
+        failed with message: {{{ _ingest.on_failure_message }}}
